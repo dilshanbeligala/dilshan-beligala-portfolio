@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#fff"/>
+<path d="M0 620H120L180 560H245M1200 45H1080L1020 105H970" fill="none" stroke="#0891b2" stroke-width="3" opacity=".5"/>
+<g font-family="Arial, sans-serif">
+<text x="75" y="95" font-size="24" letter-spacing="3" fill="#0e7490">ARTIFICIAL INTELLIGENCE / 01</text>
+<text x="75" y="185" font-size="72" font-weight="700" fill="#0f172a">What Are <tspan fill="#0891b2">AI Tokens?</tspan></text>
+<text x="75" y="240" font-size="32" fill="#334155">How Large Language Models Process Text</text>
+<rect x="75" y="287" width="1050" height="86" rx="14" fill="#f1f5f9"/>
+<text x="600" y="340" font-size="34" text-anchor="middle" fill="#0f172a">I love programming.</text>
+<path d="M600 383V420m-12-12 12 12 12-12" stroke="#0891b2" fill="none" stroke-width="4"/>
+<g fill="#cffafe" stroke="#0891b2" stroke-width="2"><rect x="150" y="439" width="100" height="70" rx="10"/><rect x="265" y="439" width="180" height="70" rx="10"/><rect x="460" y="439" width="450" height="70" rx="10"/><rect x="925" y="439" width="125" height="70" rx="10"/></g>
+<g font-size="32" fill="#0f172a" text-anchor="middle"><text x="200" y="484">I</text><text x="355" y="484">␠love</text><text x="685" y="484">␠programming</text><text x="987" y="484">.</text></g>
+<text x="600" y="552" font-size="20" text-anchor="middle" fill="#475569">Illustrative token boundaries · vary by tokenizer</text>
+<text x="75" y="625" font-size="23" fill="#0f172a">Dilshan Beligala | AI-Assisted Software Engineer</text>
+</g></svg>
