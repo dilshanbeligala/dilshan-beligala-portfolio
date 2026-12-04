@@ -1,6 +1,7 @@
 export const portfolio = {
   linkedin: "https://www.linkedin.com/in/dilshanbeligala/",
   email: "beligaladilshan@gmail.com",
+  medium: "https://dilshanbeligala.medium.com/",
   github: "https://github.com/dilshanbeligala",
   facebook: "https://www.facebook.com/chamika.dilshan.568",
   whatsapp: { phone: "+94 75 577 2582", url: "https://wa.me/94755772582" },

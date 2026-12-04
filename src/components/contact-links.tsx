@@ -38,6 +38,7 @@ export function ContactLinks() {
 export function FooterSocialLinks() {
   return <nav className="footer-social-links" aria-label="Social and contact links">
     <a href={portfolio.linkedin} {...externalLink}><span className="footer-linkedin-mark" aria-hidden="true">in</span>LinkedIn<span className="sr-only"> (opens in a new tab)</span></a>
+    <a href={portfolio.medium} {...externalLink}><span aria-hidden="true">M</span>Medium<span className="sr-only"> (opens in a new tab)</span></a>
     {contactLinks.map(link => <a key={link.label} href={link.href} {...(link.external ? externalLink : {})}>
       <span aria-hidden="true">{link.icon}</span>
       {link.label === "Email" ? "Email Me" : link.label}
