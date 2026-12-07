@@ -1,10 +1,10 @@
-import { ArrowUpRight, BadgeCheck, ChevronDown, CircleCheck, FlaskConical } from "lucide-react";
+import { ChevronDown, CircleCheck, FlaskConical } from "lucide-react";
 import type { CSSProperties } from "react";
 import { aiEngineering, aiResearchInterests, aiWorkflow } from "@/data/ai-engineering";
 import { aiTools } from "@/data/ai-tools";
 import { aiCertifications } from "@/data/certifications";
 import { AiEngineeringMotion } from "./ai-engineering-motion";
-import { MagneticLink } from "./magnetic-link";
+import { CertificateCard } from "./certificate-card";
 import "./ai-engineering.css";
 
 export function AiEngineeringSection() {
@@ -73,15 +73,7 @@ export function AiEngineeringSection() {
       <p className="ai-label">Certifications & Learning</p>
       <h3 id="ai-credentials-heading">{aiEngineering.credentialsTitle.join(" ")}</h3>
       <ul className="ai-credential-grid">
-        {aiCertifications.map(cert => <li key={cert.verificationUrl} className="ai-credential ai-panel" data-ai-reveal>
-          <p className="ai-label"><BadgeCheck size={18} aria-hidden="true" /> Certificate of completion</p>
-          <h4>{cert.title}</h4>
-          <p className="ai-issuer">{cert.issuer}</p>
-          <MagneticLink className="text-link" href={cert.verificationUrl} target="_blank" rel="noopener noreferrer">
-            View Credential <ArrowUpRight size={16} aria-hidden="true" />
-            <span className="sr-only"> for {cert.title} (opens in a new tab)</span>
-          </MagneticLink>
-        </li>)}
+        {aiCertifications.map(cert => <CertificateCard key={cert.credentialId} certificate={cert} />)}
       </ul>
     </section>
   </AiEngineeringMotion>;
