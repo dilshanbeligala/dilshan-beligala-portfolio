@@ -13,6 +13,28 @@ export interface BlogPost {
 
 export const blogPosts: readonly BlogPost[] = [
   {
+    id: "what-is-fintech",
+    title: "What Is FinTech? A Software Engineer's Guide to Financial Technology",
+    summary: "Explore financial technology, digital banking, payments, financial software architecture, transaction integrity, security and essential engineering skills.",
+    href: "https://dilshanbeligala.medium.com/what-is-fintech-a-software-engineers-guide-to-financial-technology-8a63b85c0abb",
+    category: "Financial Technology",
+    publishedAt: "2026-12-07",
+    publishedLabel: "December 7, 2026",
+    platform: "Medium",
+    cover: { src: "/images/blogs/what-is-fintech.svg", alt: "FinTech ecosystem covering banking, payments, lending, wealth management, insurance, compliance, open banking and digital assets." },
+  },
+  {
+    id: "ai-coding-vs-engineering",
+    title: "AI Coding vs. AI-Assisted Software Engineering: What's the Difference?",
+    summary: "Explore AI-assisted engineering across requirements, architecture, implementation, testing, security, deployment and maintenance.",
+    href: "https://dilshanbeligala.medium.com/ai-coding-vs-ai-assisted-software-engineering-whats-the-difference-94607f9eb512",
+    category: "Software Engineering",
+    publishedAt: "2026-12-05",
+    publishedLabel: "December 5, 2026",
+    platform: "Medium",
+    cover: { src: "/images/blogs/ai-coding-vs-engineering.svg", alt: "Comparison of AI code generation and AI assistance throughout the software development lifecycle." },
+  },
+  {
     id: "ai-tokens",
     title: "What Are AI Tokens? A Practical Guide for Developers",
     summary: "Understanding tokenization, large language models, context windows, API costs and efficient AI-assisted development.",
