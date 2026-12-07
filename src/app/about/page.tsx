@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/site-header";
 import "./about.css";
 
 export const metadata: Metadata = {
-  title: "About Dilshan Beligala | Software Engineer",
+  title: "About Dilshan Beligala | AI-Assisted Full-Stack Engineer",
   description: professionalDescription,
 };
 

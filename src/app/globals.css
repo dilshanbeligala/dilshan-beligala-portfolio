@@ -1329,3 +1329,7 @@ footer p {
 @media (forced-colors: active) {
   .constellation-surface { display: none; }
 }
+
+/* Keep the longer professional brand readable without crowding navigation. */
+.brand-name>span { white-space:normal; max-width: 17ch; }
+.role { overflow-wrap: anywhere; }

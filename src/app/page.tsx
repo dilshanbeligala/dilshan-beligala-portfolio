@@ -11,7 +11,7 @@ import { HomeAbout, HomeExperience, HomeProjectArchive } from "@/components/home
 import { SiteHeader } from "@/components/site-header";
 import { GlitchTypography } from "@/components/glitch-typography";
 import { HeroStage } from "@/components/hero-stage";
-import { portfolio } from "@/lib/portfolio";
+import { portfolio, professionalTitle } from "@/lib/portfolio";
 
 const heroName = [
   { text: "DILSHAN" },
@@ -27,7 +27,7 @@ export default function Home() {
         <div className="hero-content">
           <p className="eyebrow entrance"><span className="status-dot" /> ENGINEERING × IMAGINATION</p>
           <GlitchTypography lines={heroName} label="Dilshan Beligala." />
-          <p className="role entrance">SOFTWARE ENGINEER <span className="role-separator">/</span> <span className="role-title">CREATIVE THINKER</span></p>
+          <p className="role entrance">{professionalTitle.toUpperCase()} <span className="role-separator">/</span> <span className="role-title">CREATIVE THINKER</span></p>
           <h2 className="hero-message entrance">Engineering intelligent digital experiences.</h2>
           <p className="hero-description entrance">Building thoughtful software across mobile, web, and AI-assisted development — combining engineering discipline with creative problem-solving.</p>
           <div className="hero-actions entrance">

@@ -1,3 +1,5 @@
+export const professionalTitle = "AI-Assisted Full-Stack Engineer";
+
 export const portfolio = {
   linkedin: "https://www.linkedin.com/in/dilshanbeligala/",
   email: "beligaladilshan@gmail.com",

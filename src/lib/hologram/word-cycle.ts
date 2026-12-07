@@ -1,6 +1,6 @@
 export const hologramWords = [
   "Creative", "Engineer", "Builder", "Mobile", "Full Stack",
-  "AI Assisted", "Innovator", "Leader", "Collaborator", "Curious",
+  "AI Assisted", "FinTech", "Innovator", "Leader", "Collaborator", "Curious",
   "Adaptable", "Analytical", "Inventive", "Thoughtful", "Reliable",
   "Precise", "Practical", "Focused", "Versatile", "Intentional",
 ] as const;
