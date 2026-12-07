@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { professionalTitle } from "@/lib/portfolio";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./theme.css";
@@ -19,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dilshan Beligala | Software Engineer",
+  title: `Dilshan Beligala | ${professionalTitle}`,
   description: professionalDescription,
 };
 

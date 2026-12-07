@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { ArrowUpRight } from "lucide-react";
 import { ThemeSwitcher } from "./theme-switcher";
 import { MagneticLink } from "./magnetic-link";
-import { navigation } from "@/lib/portfolio";
+import { navigation, professionalTitle } from "@/lib/portfolio";
 
 export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
   const [active, setActive] = useState<string>(page);
@@ -56,7 +56,7 @@ export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
   }, [open]);
   return <>
     <header className="site-header">
-      <a className="brand" href={href("home")} aria-label="Dilshan Beligala home"><span className="monogram">d<span>b</span><i /></span><span className="brand-name">Dilshan Beligala<span>SOFTWARE ENGINEER</span></span></a>
+      <a className="brand" href={href("home")} aria-label="Dilshan Beligala home"><span className="monogram">d<span>b</span><i /></span><span className="brand-name">Dilshan Beligala<span>{professionalTitle.toUpperCase()}</span></span></a>
       <nav className="desktop-nav" aria-label="Main navigation">{navigation.filter(item => item.id !== "resume").map(item=><a key={item.id} href={href(item.id)} aria-current={ariaCurrent(item.id)} className={current === item.id ? "active" : undefined}>{item.label}</a>)}</nav>
       <div className="header-actions">
         <ThemeSwitcher placement="desktop" />

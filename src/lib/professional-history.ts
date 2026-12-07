@@ -68,4 +68,4 @@ export function completedExperienceYears(date: Date) {
   return Math.max(0, date.getUTCFullYear() - experienceStart.year - Number(beforeAnniversaryMonth));
 }
 
-export const professionalDescription = `Dilshan Beligala, ${currentEmployer.role} at ${currentEmployer.name} and ${leadershipRole} on ${tonerConnect.name}, working across mobile, full-stack, and AI-assisted software engineering.`;
+export const professionalDescription = `Dilshan Beligala, ${currentEmployer.role} at ${currentEmployer.name} and ${leadershipRole} on ${tonerConnect.name}, an AI-assisted full-stack engineer working across mobile and web development.`;
