@@ -46,37 +46,6 @@ jobs:
       - name: ESLint Check
         run: npm run lint
 
-      - name: Render original certificate previews for asset import
-        run: |
-          if ! command -v pdftoppm >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends poppler-utils
-          fi
-          command -v pdftoppm
-          node --input-type=module <<'NODE'
-          import { readdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
-          import { tmpdir } from 'node:os';
-          import { join } from 'node:path';
-          import { execFileSync } from 'node:child_process';
-          import sharp from 'sharp';
-          const dir = 'public/images/certificates';
-          const temporary = mkdtempSync(join(tmpdir(), 'certificate-render-'));
-          try {
-            for (const name of readdirSync(dir).filter(n => /^certificate-[a-z0-9]+-\d+\.pdf$/.test(n))) {
-              const id = name.split('-')[1];
-              const prefix = join(temporary, id);
-              execFileSync('pdftoppm', ['-f','1','-l','1','-singlefile','-scale-to','1600','-png',join(dir,name),prefix]);
-              const bytes = await sharp(readFileSync(prefix + '.png')).webp({quality: 88}).toBuffer();
-              writeFileSync(join(dir, id + '.webp'), bytes);
-              const base64 = bytes.toString('base64');
-              for (let offset = 0; offset < base64.length; offset += 3000) {
-                console.log('CERT_ASSET:' + id + ':' + offset + ':' + base64.slice(offset, offset + 3000));
-              }
-              console.log('CERT_ASSET_END:' + id + ':' + bytes.length);
-            }
-          } finally { rmSync(temporary, { recursive: true, force: true }); }
-          NODE
-
       - name: Unit Tests
         run: npm test
 
