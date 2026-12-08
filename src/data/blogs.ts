@@ -13,6 +13,17 @@ export interface BlogPost {
 
 export const blogPosts: readonly BlogPost[] = [
   {
+    id: "core-banking-vs-digital-banking",
+    title: "Core Banking vs. Digital Banking: A Software Engineer’s Guide to Modern Banking Systems",
+    summary: "Understand how digital banking channels connect to core financial systems, from secure APIs and transaction processing to double-entry accounting, idempotency and resilient banking architecture.",
+    href: "https://dilshanbeligala.medium.com/core-banking-vs-digital-banking-a-software-engineers-guide-to-modern-banking-systems-22b75ebaa62b",
+    category: "Financial Technology",
+    publishedAt: "2026-12-08",
+    publishedLabel: "December 8, 2026",
+    platform: "Medium",
+    cover: { src: "/images/blogs/core-banking-vs-digital-banking.svg", alt: "Conceptual comparison of digital banking channels and core financial systems connected through secure banking services and APIs." },
+  },
+  {
     id: "what-is-fintech",
     title: "What Is FinTech? A Software Engineer's Guide to Financial Technology",
     summary: "Explore financial technology, digital banking, payments, financial software architecture, transaction integrity, security and essential engineering skills.",
