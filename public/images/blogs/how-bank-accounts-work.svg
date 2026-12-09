@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#fff"/>
+<path d="M0 0H230L0 110ZM1200 675H960L1200 550Z" fill="#cffafe"/>
+<g font-family="Arial,sans-serif" fill="#0f172a">
+<text x="65" y="74" font-size="22" letter-spacing="2" fill="#0e7490">FINTECH ENGINEERING FUNDAMENTALS / 03</text>
+<text x="65" y="150" font-size="60" font-weight="700">How Bank Accounts Work</text>
+<text x="65" y="216" font-size="60" font-weight="700" fill="#0891b2">Behind the Scenes</text>
+<text x="65" y="260" font-size="29" fill="#475569">Understanding balances, ledgers and transactions</text>
+<rect x="65" y="298" width="650" height="282" rx="18" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="92" y="336" font-size="23" font-weight="700">Illustrative bank account · NZD</text>
+<text x="92" y="380" font-size="21" fill="#475569">Ledger balance</text><text x="92" y="429" font-size="47" font-weight="700">$1,000</text>
+<text x="408" y="380" font-size="21" fill="#475569">Available balance</text><text x="408" y="429" font-size="47" font-weight="700" fill="#0e7490">$850</text>
+<rect x="92" y="455" width="595" height="28" rx="7" fill="#cbd5e1"/>
+<rect x="92" y="455" width="505.75" height="28" rx="7" fill="#0891b2"/>
+<text x="92" y="521" font-size="22">Pending authorization hold</text><text x="687" y="521" text-anchor="end" font-size="25" font-weight="700">$150</text>
+<text x="92" y="552" font-size="18" fill="#475569">Available balance = ledger balance − active hold</text>
+<g text-anchor="middle">
+<rect x="755" y="298" width="380" height="52" rx="9" fill="#ecfeff" stroke="#0891b2"/><text x="945" y="331" font-size="23" font-weight="600" fill="#0f172a">Secure Banking APIs</text><path d="M945 350v21m-6-7 6 7 6-7" stroke="#0891b2" stroke-width="2" fill="none"/><rect x="755" y="371" width="380" height="52" rx="9" fill="#ecfeff" stroke="#0891b2"/><text x="945" y="404" font-size="23" font-weight="600" fill="#0f172a">Account &amp; Hold Services</text><path d="M945 423v21m-6-7 6 7 6-7" stroke="#0891b2" stroke-width="2" fill="none"/><rect x="755" y="444" width="380" height="52" rx="9" fill="#0f172a" stroke="#0891b2"/><text x="945" y="477" font-size="23" font-weight="600" fill="#fff">Double-Entry Ledger</text><path d="M945 496v21m-6-7 6 7 6-7" stroke="#0891b2" stroke-width="2" fill="none"/><rect x="755" y="517" width="380" height="52" rx="9" fill="#ecfeff" stroke="#0891b2"/><text x="945" y="550" font-size="23" font-weight="600" fill="#0f172a">Financial Database</text>
+</g>
+<text x="65" y="635" font-size="24">Dilshan Beligala | Full-Stack Software Engineer</text>
+</g></svg>

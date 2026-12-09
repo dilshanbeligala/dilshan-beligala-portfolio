@@ -13,6 +13,17 @@ export interface BlogPost {
 
 export const blogPosts: readonly BlogPost[] = [
   {
+    id: "how-bank-accounts-work",
+    title: "How Bank Accounts Work Behind the Scenes: A Software Engineer’s Guide to Balances, Ledgers and Transactions",
+    summary: "Explore ledger and available balances, authorization holds, double-entry accounting, financial database design, banking APIs, concurrency and reliable transaction processing.",
+    href: "https://dilshanbeligala.medium.com/how-bank-accounts-work-behind-the-scenes-a-software-engineers-guide-to-balances-ledgers-and-02bcd07c0aeb",
+    category: "Financial Technology",
+    publishedAt: "2026-12-09",
+    publishedLabel: "December 9, 2026",
+    platform: "Medium",
+    cover: { src: "/images/blogs/how-bank-accounts-work.svg", alt: "Illustration of a bank account with a 1,000 dollar ledger balance, a 150 dollar authorization hold and an 850 dollar available balance, supported by financial ledgers and secure APIs." },
+  },
+  {
     id: "core-banking-vs-digital-banking",
     title: "Core Banking vs. Digital Banking: A Software Engineer’s Guide to Modern Banking Systems",
     summary: "Understand how digital banking channels connect to core financial systems, from secure APIs and transaction processing to double-entry accounting, idempotency and resilient banking architecture.",
