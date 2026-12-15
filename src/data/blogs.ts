@@ -1,3 +1,5 @@
+export type BlogPlatform = "Medium" | "DEV Community";
+
 export interface BlogPost {
   id: string;
   title: string;
@@ -7,11 +9,22 @@ export interface BlogPost {
   publishedAt?: string;
   publishedLabel?: string;
   readingMinutes?: number;
-  platform?: string;
+  platform: BlogPlatform;
   cover?: { src: string; alt: string };
 }
 
 export const blogPosts: readonly BlogPost[] = [
+  {
+    id: "flutter-vs-react-native-security",
+    title: "Flutter vs. React Native: Which Is More Secure for Mobile App Development?",
+    summary: "Compare native compilation, Hermes bytecode, code obfuscation, secure storage, biometrics, API security and OWASP mobile security practices for enterprise and FinTech apps.",
+    href: "https://dev.to/dilshanbeligala/flutter-vs-react-native-which-is-more-secure-for-mobile-app-development-1625",
+    category: "Mobile Security",
+    publishedAt: "2026-12-15",
+    publishedLabel: "December 15, 2026",
+    platform: "DEV Community",
+    cover: { src: "/images/blogs/flutter-vs-react-native-security.svg", alt: "Flutter and React Native security comparison: native code versus Hermes bytecode, code protection and shared mobile security controls." },
+  },
   {
     id: "whats-new-in-flutter-350",
     title: "What's New in Flutter 3.50: A Complete Developer's Guide to Dart 3.14, Breaking Changes and Production Migration",
