@@ -13,6 +13,17 @@ export interface BlogPost {
 
 export const blogPosts: readonly BlogPost[] = [
   {
+    id: "whats-new-in-flutter-350",
+    title: "What's New in Flutter 3.50: A Complete Developer's Guide to Dart 3.14, Breaking Changes and Production Migration",
+    summary: "Explore Flutter 3.50 and Dart 3.14, standalone design libraries, platform compatibility, breaking changes, regression testing and CI/CD for safe production upgrades.",
+    href: "https://dilshanbeligala.medium.com/whats-new-in-flutter-3-50-83b84356beaf",
+    category: "Mobile Development",
+    publishedAt: "2026-12-15",
+    publishedLabel: "December 15, 2026",
+    platform: "Medium",
+    cover: { src: "/images/blogs/flutter-350.svg", alt: "Flutter 3.50 release guide with standalone design libraries, Android and iOS integration, migration and CI/CD." },
+  },
+  {
     id: "how-bank-accounts-work",
     title: "How Bank Accounts Work Behind the Scenes: A Software Engineer’s Guide to Balances, Ledgers and Transactions",
     summary: "Explore ledger and available balances, authorization holds, double-entry accounting, financial database design, banking APIs, concurrency and reliable transaction processing.",
