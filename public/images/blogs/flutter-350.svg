@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#fff"/>
+<path d="M0 0H230L0 110ZM1200 675H960L1200 550Z" fill="#cffafe"/>
+<g font-family="Arial,sans-serif" fill="#0f172a">
+<text x="65" y="74" font-size="21" letter-spacing="2" fill="#0e7490">MOBILE ENGINEERING / RELEASE GUIDE</text>
+<text x="65" y="153" font-size="65" font-weight="700">What's New in <tspan fill="#0891b2">Flutter 3.50?</tspan></text>
+<text x="65" y="202" font-size="28" fill="#475569">Dart 3.14, breaking changes and production migration</text>
+<g transform="translate(75 270) scale(2.3)"><path d="M48 0H75L25 50L11 36Z" fill="#47c5fb"/><path d="M48 39H75L40 74L26 60Z" fill="#47c5fb"/><path d="M40 74L53 61L78 86H52Z" fill="#075b9b"/><path d="M26 60L40 74L53 61L40 48Z" fill="#16b9fd"/></g>
+<rect x="310" y="255" width="400" height="125" rx="14" fill="#ecfeff" stroke="#94d5e0"/><text x="334" y="304" font-size="28" font-weight="700">Design libraries</text><text x="334" y="341" font-size="20" fill="#475569">material_ui / cupertino_ui</text><rect x="735" y="255" width="400" height="125" rx="14" fill="#ecfeff" stroke="#94d5e0"/><text x="759" y="304" font-size="28" font-weight="700">Platform integration</text><text x="759" y="341" font-size="20" fill="#475569">Android / iOS / Web</text><rect x="310" y="405" width="400" height="125" rx="14" fill="#ecfeff" stroke="#94d5e0"/><text x="334" y="454" font-size="28" font-weight="700">Migration</text><text x="334" y="491" font-size="20" fill="#475569">Dependencies / breaking changes</text><rect x="735" y="405" width="400" height="125" rx="14" fill="#ecfeff" stroke="#94d5e0"/><text x="759" y="454" font-size="28" font-weight="700">CI/CD</text><text x="759" y="491" font-size="20" fill="#475569">Analyze / test / build / release</text>
+<path d="M65 580H1135" stroke="#cbd5e1"/>
+<text x="65" y="625" font-size="24">Dilshan Beligala | Full-Stack Software Engineer</text>
+</g></svg>
