@@ -15,6 +15,17 @@ export interface BlogPost {
 
 export const blogPosts: readonly BlogPost[] = [
   {
+    id: "offline-databases-mobile-development",
+    title: "The Ultimate Guide to Offline Databases for Mobile App Development: How to Choose the Right One",
+    summary: "Compare relational, object, document and key-value databases across mobile platforms. Explore database selection criteria, offline-first architecture, synchronization, conflict resolution, security and practical application use cases.",
+    href: "https://dev.to/dilshanbeligala/the-ultimate-guide-to-offline-databases-for-mobile-app-development-how-to-choose-the-right-one-50j1",
+    category: "Mobile Architecture",
+    publishedAt: "2026-12-18",
+    publishedLabel: "December 18, 2026",
+    platform: "DEV Community",
+    cover: { src: "/images/blogs/offline-databases.svg", alt: "Offline database guide comparing relational, object, document and key-value storage with local-first synchronization." },
+  },
+  {
     id: "flutter-vs-react-native-security",
     title: "Flutter vs. React Native: Which Is More Secure for Mobile App Development?",
     summary: "Compare native compilation, Hermes bytecode, code obfuscation, secure storage, biometrics, API security and OWASP mobile security practices for enterprise and FinTech apps.",
