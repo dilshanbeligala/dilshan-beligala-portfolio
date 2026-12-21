@@ -11,6 +11,7 @@ import { HomeAbout, HomeExperience, HomeProjectArchive } from "@/components/home
 import { SiteHeader } from "@/components/site-header";
 import { GlitchTypography } from "@/components/glitch-typography";
 import { HeroStage } from "@/components/hero-stage";
+import { DigitalTwinGate } from "@/components/digital-twin/digital-twin-gate";
 import { portfolio, professionalTitle } from "@/lib/portfolio";
 
 const heroName = [
@@ -38,6 +39,7 @@ export default function Home() {
         </div>
         <div className="hero-bottom"><a href="#about"><span className="scroll-box"><ArrowDown size={14} /></span> SCROLL TO DISCOVER</a><span className="bottom-note"><i /> BUILDING WHAT’S NEXT</span><span className="edition">PORTFOLIO — 01 / 2026</span></div>
       </HeroStage>
+      <DigitalTwinGate />
       <HomeAbout />
       <div className="discipline-strip" aria-label="Areas of focus"><span>THOUGHTFULLY ENGINEERED.</span><span><Smartphone size={16} /> Mobile development</span><span><Code2 size={17} /> Full-stack engineering</span><span><Layers3 size={17} /> AI-assisted development</span><span className="strip-symbol">✳</span></div>
       <HomeExperience />
