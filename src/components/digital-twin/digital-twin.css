@@ -32,3 +32,6 @@
 @media (prefers-reduced-motion: reduce), (forced-colors: active), (max-height: 410px), print {
   .twin-chapter { display: none; }
 }
+
+@media (min-width:700px) { .twin-intro { left: 39%; top: 35%; } }
+.twin-panel canvas[hidden] { display: none; }

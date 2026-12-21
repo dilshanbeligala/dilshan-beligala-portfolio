@@ -46,7 +46,7 @@ test("turn through front before walking left and plant both feet at rest", () =>
 });
 test("fast flicks, direction changes and idle endpoints settle",()=>{
   const m=startMotion(0);
-  assert.equal(characterAt(m).frame,0);
+  assert.equal(characterAt(m).frame,8);
   for (const goal of [.7,.2,.85,.35,.9,.25,1,0,1]) {
     for(let i=0;i<120;i++) {
       advance(m,goal,1/60,390,844);
@@ -101,4 +101,13 @@ test("fast swipes and braking keep the walk at or below 90 steps per minute",()=
       assert.ok(peak>.6 && m.resting && m.cadence===0);
     }
   }
+});
+
+test("second panel starts at the left edge and walks toward center",()=>{
+  const m=startMotion(0);
+  assert.equal(chapterAt(0).x,.11);
+  for(let i=0;i<12;i++) advance(m,.12,1/60,1440,900);
+  assert.ok(m.effort>0 && m.facing===1);
+  assert.ok(chapterAt(m.progress).x>.11);
+  assert.equal(chapterAt(.2).x,.5);
 });

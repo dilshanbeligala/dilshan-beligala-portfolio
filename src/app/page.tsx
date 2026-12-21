@@ -25,11 +25,14 @@ export default function Home() {
     <a className="skip-link" href="#main">Skip to content</a>
     <SiteHeader />
     <main id="main">
+      <div className="journey">
+        {process.env.DIGITAL_TWIN_ENABLED !== "false" && (
+          <div className="edge-anchor" aria-hidden="true">
+            <Image className="opening-pose" src="/character/lean.webp" alt="" width={640} height={960} unoptimized loading="eager" draggable={false} />
+          </div>
+        )}
       <HeroStage>
         <div className="hero-content">
-          {process.env.DIGITAL_TWIN_ENABLED !== "false" && (
-            <Image className="opening-pose" src="/character/lean.webp" alt="" width={640} height={960} unoptimized loading="eager" draggable={false} />
-          )}
           <p className="eyebrow entrance"><span className="status-dot" /> ENGINEERING × IMAGINATION</p>
           <GlitchTypography lines={heroName} label="Dilshan Beligala." />
           <p className="role entrance">{professionalTitle.toUpperCase()} <span className="role-separator">/</span> <span className="role-title">CREATIVE THINKER</span></p>
@@ -44,6 +47,7 @@ export default function Home() {
         <div className="hero-bottom"><a href="#about"><span className="scroll-box"><ArrowDown size={14} /></span> SCROLL TO DISCOVER</a><span className="bottom-note"><i /> BUILDING WHAT’S NEXT</span><span className="edition">PORTFOLIO — 01 / 2026</span></div>
       </HeroStage>
       <DigitalTwinGate />
+      </div>
       <HomeAbout />
       <div className="discipline-strip" aria-label="Areas of focus"><span>THOUGHTFULLY ENGINEERED.</span><span><Smartphone size={16} /> Mobile development</span><span><Code2 size={17} /> Full-stack engineering</span><span><Layers3 size={17} /> AI-assisted development</span><span className="strip-symbol">✳</span></div>
       <HomeExperience />

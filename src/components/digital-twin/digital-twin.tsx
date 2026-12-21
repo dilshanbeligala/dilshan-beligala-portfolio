@@ -62,6 +62,10 @@ export function DigitalTwin() {
       const w = panel.clientWidth, h = panel.clientHeight;
       if (!w || !h) return;
       const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height - h)));
+      // Switch both layers in one paint when the second panel reaches the top.
+      section.toggleAttribute("data-walking", progress > 0);
+      canvas.hidden = progress === 0;
+      if (!progress) previousTime = 0;
       motion ??= startMotion(progress);
       advance(motion, progress, previousTime ? (now - previousTime) / 1000 : 1 / 60, w, h);
       previousTime = now;
@@ -72,7 +76,9 @@ export function DigitalTwin() {
       }
       strip.style.transform = `translate3d(${-2*w*pose.track}px,0,0)`;
       const [index, left, width, pivot, top, sole] = frames[pose.frame];
-      const scale = figureScale(pose, w, h);
+      const startHeight = Math.min(.24*w, .4*h, 410) * 1.47;
+      const height = startHeight + (pose.height*h - startHeight) * pose.approach;
+      const scale = figureScale({ ...pose, height: height/h }, w, h);
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const pixels = Math.round(width * scale * ratio);
       const rows = Math.round((sole - top + 12) * scale * ratio);
@@ -119,6 +125,7 @@ export function DigitalTwin() {
       active = entry.isIntersecting;
       if (!active) motion = undefined;
       if (active) { void load(); schedule(); }
+      else if (entry.boundingClientRect.top > 0) section.removeAttribute("data-walking");
     }, { rootMargin: "500px 0px" });
     const refresh = () => {
       section.hidden = reduced.matches;

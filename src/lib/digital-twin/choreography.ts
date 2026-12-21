@@ -24,7 +24,7 @@ export const frames = [
 export function chapterAt(progress: number, narrow = false) {
   const p = clamp(progress);
   const ramp = (start: number, end: number) => smooth((p - start) / (end - start));
-  const approach = ramp(.09, .22);
+  const approach = ramp(0, .20);
   const track = ramp(.2, .48);
   const wide = ramp(.49, .62);
   const walk = clamp((p - .62) / .25);
@@ -33,7 +33,8 @@ export function chapterAt(progress: number, narrow = false) {
   const side = narrow ? .5 : .735;
   const large = narrow ? .50 : .66;
   return {
-    x: side + (.5 - side) * approach - .375 * wide + .75 * walk + (side - .875) * exit,
+    approach,
+    x: .11 + .39 * approach - .375 * wide + .75 * walk + (side - .875) * exit,
     floor: .875 - .065 * rise * (1 - exit),
     height: large + ((narrow ? .22 : .285) - large) * (wide - exit),
     intro: 1 - ramp(.07,.14),
@@ -54,7 +55,7 @@ export function figureScale(pose: ReturnType<typeof chapterAt> & {frame: number}
 export function startMotion(progress: number) {
   return {
     progress, extreme: progress, velocity: 0, direction: progress >= .9 ? -1 : 1,
-    facing: progress <= .1 || progress >= .9 ? 0 : 1,
+    facing: progress >= .9 ? 0 : 1,
     phase: 0, cadence: 0, effort: 0, resting: true,
   };
 }
@@ -70,6 +71,10 @@ const maxTravel = .74;
 // Integrate in small time steps so a 60 Hz display and a 120 Hz display
 // see the same braking distance. The browser still owns native scrolling.
 export function advance(m: Motion, target: number, seconds: number, w: number, h: number) {
+  if (target === 0) {
+    Object.assign(m, startMotion(0));
+    return;
+  }
   const narrow = w < 700;
   let remaining = Math.min(.064, seconds);
   while (remaining > 0) {
@@ -84,9 +89,8 @@ export function advance(m: Motion, target: number, seconds: number, w: number, h
       m.direction *= -1;
       m.extreme = target;
     }
-    const opening = m.progress <= .105 && target <= .105;
     const closing = m.progress >= .91 && target >= .91;
-    const desired = opening || closing ? 0 : m.direction;
+    const desired = closing ? 0 : m.direction;
     const turning = desired !== 0 && desired !== m.facing;
     if (!wasMoving || !turning) {
       m.facing = approach(m.facing, desired, dt * 6.4);
