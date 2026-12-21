@@ -86,3 +86,19 @@ test("slow continuous reverse input eventually crosses the turn threshold",()=>{
   for(let i=0;i<120;i++) advance(m,.36-i*.0001,1/60,1280,800);
   assert.equal(m.facing,-1);
 });
+test("fast swipes and braking keep the walk at or below 90 steps per minute",()=>{
+  for (const hz of [30,60,120,144]) {
+    for(const [w,h] of [[390,844],[1440,900]]) {
+      const m=startMotion(.22);
+      let peak=0;
+      for(let i=0;i<4*hz;i++) {
+        const previous=m.phase;
+        advance(m,i<hz ? .83 : .23,1/hz,w,h);
+        peak=Math.max(peak,m.cadence);
+        assert.ok(m.cadence>=0 && m.cadence<=.75);
+        if(m.effort>0) assert.ok((m.phase-previous+1)%1 <= .75/hz+1e-8);
+      }
+      assert.ok(peak>.6 && m.resting && m.cadence===0);
+    }
+  }
+});

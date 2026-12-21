@@ -55,13 +55,17 @@ export function startMotion(progress: number) {
   return {
     progress, extreme: progress, velocity: 0, direction: progress >= .9 ? -1 : 1,
     facing: progress <= .1 || progress >= .9 ? 0 : 1,
-    phase: 0, effort: 0, resting: true,
+    phase: 0, cadence: 0, effort: 0, resting: true,
   };
 }
 
 export type Motion = ReturnType<typeof startMotion>;
 const approach = (from: number, to: number, amount: number) =>
   from + Math.sign(to - from) * Math.min(Math.abs(to - from), amount);
+
+// Each full cycle contains two steps. Limit even fast swipes to 90 steps/min.
+const maxCadence = 90 / 120;
+const maxTravel = .74;
 
 // Integrate in small time steps so a 60 Hz display and a 120 Hz display
 // see the same braking distance. The browser still owns native scrolling.
@@ -94,11 +98,11 @@ export function advance(m: Motion, target: number, seconds: number, w: number, h
       m.progress = clamp(m.progress + m.velocity * dt);
     } else {
       // Exact critically damped spring response to a fixed scroll target.
-      const omega = 24;
+      const omega = 16;
       const decay = Math.exp(-omega * dt);
       const b = m.velocity - omega * error;
-      m.velocity = Math.max(-1.6, Math.min(1.6, (m.velocity - omega * b * dt) * decay));
-      m.progress = clamp(approach(m.progress, target + (b * dt - error) * decay, dt * 1.6));
+      m.velocity = Math.max(-maxTravel, Math.min(maxTravel, (m.velocity - omega * b * dt) * decay));
+      m.progress = clamp(approach(m.progress, target + (b * dt - error) * decay, dt * maxTravel));
     }
     if (Math.abs(m.progress-target) < .00012 && Math.abs(m.velocity) < .006) {
       m.progress = target;
@@ -108,18 +112,19 @@ export function advance(m: Motion, target: number, seconds: number, w: number, h
     const height = Math.min(h * after.height, w * (narrow ? .99 : .78));
     const distance = Math.hypot((after.x-before.x)*w, (after.floor-before.floor)*h)
       + Math.abs(after.track-before.track)*w*2;
-    const cadence = Math.min(2.25, distance / (height * .82 * dt));
+    const cadence = maxCadence * Math.tanh(distance / (height * dt));
     const moving = !turning && Math.abs(m.facing) === 1 && cadence > .035;
-    m.effort = approach(m.effort, moving ? Math.min(1, .25 + cadence * 3) : 0, dt * (moving ? 8 : 5));
+    m.cadence = approach(m.cadence, moving ? cadence : 0, dt * (moving ? 3 : 2.5));
+    m.effort = approach(m.effort, moving ? Math.min(1, .25 + cadence * 3) : 0, dt * (moving ? 6 : 3.5));
     if (moving) {
-      m.phase = (m.phase + cadence * dt) % 1;
+      m.phase = (m.phase + m.cadence * dt) % 1;
     } else if (m.effort) {
-      // Finish the current half-step under deceleration.
-      m.phase = approach(m.phase, Math.ceil(m.phase*2)/2, dt * 2.6) % 1;
+      // Coast toward the next contact without speeding up during braking.
+      m.phase = approach(m.phase, Math.ceil(m.phase*2)/2, dt * m.cadence) % 1;
     } else {
       m.phase = 0;
     }
-    m.resting = m.progress === target && !m.velocity && !m.effort && m.facing === desired;
+    m.resting = m.progress === target && !m.velocity && !m.cadence && !m.effort && m.facing === desired;
   }
 }
 
