@@ -45,3 +45,30 @@ export function overlaps(a: Rect, b: Rect): boolean {
 export function isSafe(rect: Rect, protectedRects: readonly Rect[]): boolean {
   return !protectedRects.some(other => overlaps(rect, other));
 }
+
+/** Subtract real DOM rectangles from the visible character area.
+ * Bound the number of draw calls, dropping smaller fragments rather than
+ * accidentally drawing over text/controls. Coordinates are in document pixels.
+ */
+export function visibleRegions(area: Rect, protectedRects: readonly Rect[], limit = 6): Rect[] {
+  const valid = (r: Rect) => r.right - r.left >= 2 && r.bottom - r.top >= 2;
+  const size = (r: Rect) => (r.right - r.left) * (r.bottom - r.top);
+  let regions = valid(area) ? [area] : [];
+  for (const obstacle of protectedRects) {
+    regions = regions.flatMap(region => {
+      if (!overlaps(region, obstacle)) return [region];
+      const l = Math.max(region.left, obstacle.left);
+      const r = Math.min(region.right, obstacle.right);
+      const t = Math.max(region.top, obstacle.top);
+      const b = Math.min(region.bottom, obstacle.bottom);
+      return [
+        { ...region, bottom: t },
+        { ...region, top: b },
+        { left: region.left, right: l, top: t, bottom: b },
+        { left: r, right: region.right, top: t, bottom: b },
+      ].filter(valid);
+    }).sort((a, b) => size(b) - size(a)).slice(0, limit);
+    if (!regions.length) break;
+  }
+  return regions;
+}

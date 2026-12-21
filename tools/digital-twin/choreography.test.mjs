@@ -29,3 +29,14 @@ test("protected rectangles prevent content overlap", () => {
   assert.equal(isSafe(figure, [{ left: 40, right: 90, top: 40, bottom: 80 }]), false);
   assert.equal(isSafe(figure, [{ left: 100, right: 200, top: 0, bottom: 200 }]), true);
 });
+
+test("card clipping preserves only unobstructed regions", async () => {
+  const { visibleRegions, overlaps } = await import("../../src/lib/digital-twin/choreography.ts");
+  const figure = { left: 0, right: 100, top: 0, bottom: 200 };
+  const obstacles = [{ left: 30, right: 90, top: 40, bottom: 150 }];
+  const regions = visibleRegions(figure, obstacles);
+  assert.equal(regions.length, 4);
+  assert.ok(regions.every(r => obstacles.every(o => !overlaps(r,o))));
+  assert.deepEqual(visibleRegions(figure, [figure]), []);
+  assert.ok(visibleRegions(figure, obstacles, 2).length <= 2);
+});

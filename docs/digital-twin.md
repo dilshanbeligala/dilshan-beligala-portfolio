@@ -1,17 +1,25 @@
-# Digital twin — development foundation
+# Personalized 3D character — preview
 
-The existing site already uses Three.js 0.187, React Three Fiber 9.8, Motion, Next.js and React. No new dependencies are introduced. Existing portrait, article filtering, testimonials, projects, theme, accessibility and navigation remain untouched.
+This additive feature is independent of the existing hologram. No hologram source, assets, styles, settings, or hero content are changed. The miniature does not initialize while the hero is visible, and its canvas is hidden when scrolling back to the hero. It shares no renderer, camera, model, or animation state with the hologram.
 
-The homepage gate is intentionally closed until an approved rigged model is available and DIGITAL_TWIN_ENABLED=true is set for the deployment build. The model must be self-contained at public/models/dilshan-character.glb, with skinned geometry and in-place Idle and Walk animations (exact clip names). Optional clips Wave, Point, Think, Type and Read are recognized. The rig, textures, clips and character likeness must be verified before this can be enabled. Do not substitute a generic avatar. The existing 400×400 single-view facial portrait reconstruction is a limited 2.5D relief and cannot establish a full 3D likeness alone.
+## Character asset
 
-The initial runtime measures the real homepage sections and protected elements, resolves scroll position in pure functions, reverses deterministically, and uses a viewport scissor mask for entry and exit. It keeps one character renderer mounted during the journey. It will hide the character when no safe lane exists; it does not block links or clicks. Reduced motion, forced colors, data saver, renderer failure and a persisted pause preference disable the effect. The foundation does not implement actual card depth masking, bespoke portal/staircase scenes, the education/skills About route, advanced hand/facial motion, contact response choreography, or the remaining animation clips. These are follow-on tasks once the approved character and rig arrive.
+`public/models/dilshan-character.glb` is an original stylized approximation based on the owner's existing public front-facing portrait. It contains a textured 3D head, dark swept hair, navy hoodie with cyan details, charcoal trousers, white sneakers and watch; a 16-joint skeletal rig with weighted sleeve/trouser meshes; and seven original in-place clips: Idle, Walk, Wave, Point, Think, Type and Read. The portrait is processed locally; no external avatar services are used.
 
-## Before enabling
+The source is `tools/digital-twin/build_character.py`. Rebuild with Blender 4.3 from the repository root:
+```sh
+blender -b -t 4 --python tools/digital-twin/build_character.py
+```
+Optional environment variables: TWIN_PORTRAIT (local image path) and TWIN_RENDER (local PNG inspection render). The model does not depend on the source photograph at runtime.
 
-- Obtain clear front, three-quarter, side and full-body reference photographs. Keep them local unless the owner explicitly authorizes an external service.
-- Artist-author the character, rig and animations in Blender; verify source likeness, mesh deformation, materials, scale, contacts and licensing. Export a self-contained GLB under 5 MiB. Do not add unsupported compression extensions without a loader decoder.
-- Inspect the model in the actual site across desktop/mobile, direct anchor navigation, reverse scrolling, viewport changes, article expansion, keyboard interactions, reduced motion, context loss and background tabs.
-- Add the missing choreography and test animations against the measured travel distance. Validate every interaction, including occlusion and portal effects, against page content.
-- Run repository CI: npm ci, npm run typecheck, npm run lint, npm test, npm run build. Test production preview and measure performance with and without the feature. Enable only after acceptance.
+## Preview and rollout
 
-Run the pure choreography tests using Node 24: `node --test tools/digital-twin/choreography.test.mjs`.
+Vercel preview deployments enable the character automatically unless DIGITAL_TWIN_ENABLED=false. Production stays off unless DIGITAL_TWIN_ENABLED=true is explicitly set at build time and redeployed. The server checks the GLB exists and is under 5 MiB. No new dependency.
+
+The homepage uses a single separate canvas, section-based scroll poses, rectangular DOM occlusion, and clipped entry/exit. The canvas never receives pointer input. The pause button persists its preference; reduced motion, forced colors, data saver and GPU errors disable it. Narrow screens may hide most of the character when content occupies the viewport. The character does not run on the existing hero.
+
+## Review and limitations
+
+This is a personalized prototype for review, not a final artist-grade facial reconstruction. A single frontal photo does not establish a side or rear likeness. The remaining 27 clips, facial/finger controls, prop meshes, exact foot contacts, authored stairs/portals and dedicated scene transitions are not complete. Current clip gestures and masking are approximations. Do not enable in production until the owner approves the appearance and the preview has been tested on desktop and mobile, including reverse scrolling, keyboard navigation, article expansion, reduced motion and performance alongside the existing hologram.
+
+Run `node --test tools/digital-twin/*.test.mjs` with Node 24 to check the asset and pure choreography logic. The normal repository CI should also pass.

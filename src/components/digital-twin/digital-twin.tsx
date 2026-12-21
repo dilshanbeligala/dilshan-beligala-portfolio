@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scenes, resolvePose, isSafe, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
+import { scenes, resolvePose, visibleRegions, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
 import "./digital-twin.css";
 
 const preferenceKey = "digital-twin-enabled";
-const protectedSelectors = "header, footer, h1, h2, h3, h4, p, a, button, input, textarea, select, label, img, video, .home-project-card, .blog-card, .hologram-art, .ai-panel, .service-row, .resume-card, blockquote";
+const protectedSelectors = "header, footer, h1, h2, h3, h4, p, a, button, input, textarea, select, label, img, video, .home-project-card, .blog-card, .hologram-container, .hologram-art, .ai-panel, .service-row, .resume-card, blockquote";
 const assetUrl = "/models/dilshan-character.glb";
 
 /** This component is mounted only once an approved GLB exists and the release flag is enabled. */
@@ -26,10 +26,13 @@ export function DigitalTwin() {
     let generation = 0;
     let enabled = true;
     let failed = false;
+    let started = false;
+    const hero = document.getElementById("home");
+    const heroVisible = () => !!hero && hero.getBoundingClientRect().bottom > 0;
     try { enabled = localStorage.getItem(preferenceKey) !== "off"; } catch { /* preference optional */ }
     const connection = "connection" in navigator ? navigator.connection : null;
     const saveData = !!connection && typeof connection === "object" && "saveData" in connection && connection.saveData === true;
-    function stop() { generation++; dispose?.(); dispose = undefined; canvas!.hidden = true; }
+    function stop() { started = false; generation++; dispose?.(); dispose = undefined; canvas!.hidden = true; }
     function refreshControl() {
       control!.hidden = failed || reduced.matches || forced.matches || saveData;
       control!.setAttribute("aria-pressed", String(enabled));
@@ -38,7 +41,8 @@ export function DigitalTwin() {
     async function start() {
       stop();
       refreshControl();
-      if (!enabled || reduced.matches || forced.matches || saveData || failed) return;
+      if (!enabled || reduced.matches || forced.matches || saveData || failed || heroVisible()) return;
+      started = true;
       const token = generation;
       try {
         const [THREE, { GLTFLoader }] = await Promise.all([
@@ -104,12 +108,13 @@ export function DigitalTwin() {
         let anchors: Anchor[] = [];
         let blocked: Rect[] = [];
         let w = 1, h = 1, height = 120;
+        let painted = false;
         let dirty = true, direction: 1 | -1 = 1;
         let previousScroll = window.scrollY, lastScroll = -Infinity, previousTime = 0;
         const invalidate = () => { dirty = true; };
         function measure() {
           w = document.documentElement.clientWidth; h = window.innerHeight;
-          height = Math.min(w < 768 ? 94 : 180, h * .26);
+          height = Math.min(w < 768 ? 92 : 190, h * .26);
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1 : 1.5));
           renderer.setSize(w, h, false);
           camera.left = -w / 2; camera.right = w / 2; camera.top = h / 2; camera.bottom = -h / 2;
@@ -133,18 +138,39 @@ export function DigitalTwin() {
           if (document.hidden || now - previousTime < (w < 768 ? 32 : 15)) return;
           const delta = Math.min((now - (previousTime || now)) / 1000, .1);
           previousTime = now;
+          if (heroVisible()) {
+            if (painted) renderer.clear();
+            painted = false;
+            canvas.hidden = true;
+            return;
+          }
+          if (canvas.hidden) { canvas.hidden = false; dirty = true; }
           if (dirty) measure();
           const scroll = window.scrollY;
           if (scroll !== previousScroll) { direction = scroll > previousScroll ? 1 : -1; lastScroll = now; previousScroll = scroll; }
           const pose = resolvePose(anchors, scroll + h * .64, direction);
           renderer.setScissorTest(false);
           renderer.clear();
+          painted = false;
           if (!pose || pose.visibleFraction < .01) return;
-          const centerX = w / 2 + pose.x * (w / 2 - height * .32);
+          const centerX = w / 2 + pose.x * (w / 2 - height * .38);
           const floorY = h * .81;
           const halfWidth = Math.max(height * .34, size.x * height / size.y / 2) + 12;
           const rect = { left: centerX - halfWidth, right: centerX + halfWidth, top: floorY - height - 12 + scroll, bottom: floorY + 12 + scroll };
-          if (!isSafe(rect, blocked)) return;
+          // Clip the miniature behind protected DOM surfaces instead of painting over them.
+          // The actual hologram is never part of this renderer.
+          const left = Math.max(0, Math.floor(rect.left));
+          const right = Math.min(w, Math.ceil(rect.right));
+          const width = Math.floor((right - left) * pose.visibleFraction);
+          if (width <= 0) return;
+          const reveal = {
+            left: pose.x > 0 ? left : right - width,
+            right: pose.x > 0 ? left + width : right,
+            top: Math.max(scroll, rect.top),
+            bottom: Math.min(scroll + h, rect.bottom),
+          };
+          const regions = visibleRegions(reveal, blocked, 6);
+          if (!regions.length) return;
           root.position.set(centerX - w / 2, h / 2 - floorY, 0);
           root.rotation.y = THREE.MathUtils.lerp(root.rotation.y, pose.direction * (pose.x > 0 ? -.28 : .28), Math.min(1, delta * 8));
           const clipName = now - lastScroll > 180 && pose.clip === "Walk" ? "Idle" : pose.clip;
@@ -159,15 +185,13 @@ export function DigitalTwin() {
             }
           }
           mixer.update(delta);
-          // The viewport mask opens from the section's side. No alpha fade or teleport reset.
-          const left = Math.max(0, Math.floor(centerX - halfWidth));
-          const right = Math.min(w, Math.ceil(centerX + halfWidth));
-          const width = Math.floor((right - left) * pose.visibleFraction);
-          if (width <= 0) return;
-          renderer.setScissor(pose.x > 0 ? left : right - width, 0, width, h);
           renderer.setScissorTest(true);
-          renderer.render(scene, camera);
+          for (const region of regions) {
+            renderer.setScissor(region.left, h - (region.bottom - scroll), region.right - region.left, region.bottom - region.top);
+            renderer.render(scene, camera);
+          }
           renderer.setScissorTest(false);
+          painted = true;
         }
         const layout = new ResizeObserver(invalidate);
         local.signal.addEventListener("abort", () => layout.disconnect(), { once: true });
@@ -179,7 +203,7 @@ export function DigitalTwin() {
         document.addEventListener("load", invalidate, { capture: true, signal: local.signal });
         document.addEventListener("visibilitychange", invalidate, { signal: local.signal });
         canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); failed = true; stop(); refreshControl(); }, { signal: local.signal });
-        canvas.hidden = false;
+        canvas.hidden = heroVisible();
         raf = requestAnimationFrame(draw);
       } catch {
         if (token !== generation || signal.aborted) return;
@@ -193,7 +217,12 @@ export function DigitalTwin() {
     }, { signal });
     reduced.addEventListener("change", start, { signal });
     forced.addEventListener("change", start, { signal });
-    const idle = window.setTimeout(() => void start(), 1200);
+    const maybeStart = () => {
+      if (!started && enabled && !failed && !heroVisible() && !reduced.matches && !forced.matches && !saveData) void start();
+    };
+    window.addEventListener("scroll", maybeStart, { passive: true, signal });
+    refreshControl();
+    const idle = window.setTimeout(maybeStart, 1200);
     return () => { window.clearTimeout(idle); controller.abort(); stop(); };
   }, []);
   return <>
