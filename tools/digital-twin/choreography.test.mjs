@@ -69,3 +69,11 @@ test("chapter lands on all four platforms and retraces the same route", async ()
   const positions = Array.from({length:101}, (_,i) => chapterAt(i/100));
   assert.deepEqual(positions.reverse(), Array.from({length:101}, (_,i) => chapterAt((100-i)/100)));
 });
+
+test("camera covers full-depth poses at mobile and desktop sizes", async () => {
+  const { cameraDepth } = await import("../../src/lib/digital-twin/choreography.ts");
+  for (const h of [320, 640, 900, 1440, 2160]) {
+    const { distance, far } = cameraDepth(h);
+    assert.ok(distance - h > .1 && distance + h < far);
+  }
+});

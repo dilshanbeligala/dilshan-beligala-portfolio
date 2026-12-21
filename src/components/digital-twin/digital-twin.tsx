@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scenes, chapterAt, advanceMotion, type MotionState, resolvePose, visibleRegions, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
+import { scenes, cameraDepth, chapterAt, advanceMotion, type MotionState, resolvePose, visibleRegions, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
 import "./digital-twin.css";
 
 const preferenceKey = "digital-twin-enabled";
@@ -59,7 +59,7 @@ export function DigitalTwin() {
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
         const scene = new THREE.Scene();
         const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 100);
-        camera.position.z = 10;
+
         const root = new THREE.Group();
         scene.add(root, new THREE.HemisphereLight(0xe3f5ff, 0x27354b, 2));
         const key = new THREE.DirectionalLight(0xfff6eb, 2.05);
@@ -162,6 +162,9 @@ export function DigitalTwin() {
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1 : 1.5));
           renderer.setSize(w, h, false);
           camera.left = -w / 2; camera.right = w / 2; camera.top = h / 2; camera.bottom = -h / 2;
+          const depth = cameraDepth(h);
+          camera.position.z = depth.distance;
+          camera.far = depth.far;
           camera.updateProjectionMatrix();
           root.scale.setScalar(height / size.y);
           const scroll = window.scrollY;
@@ -232,7 +235,7 @@ export function DigitalTwin() {
           const floorY = inChapter ? h * chapter.floor - release : h * .84;
           root.position.set(centerX - w / 2, h / 2 - floorY, 0);
           root.rotation.y = motion.yaw;
-          shadow.position.set(root.position.x, root.position.y, -1);
+          shadow.position.set(root.position.x, root.position.y, -height);
           shadow.scale.set(height * .56, height * .066, 1);
           walk.time = motion.phase * walk.getClip().duration;
           walk.setEffectiveWeight(motion.weight);

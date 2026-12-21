@@ -116,3 +116,10 @@ export function chapterAt(progress: number) {
     facing: -.24 + 1.43 * ramp(.03,.15) - 1.43 * ramp(.41,.48),
   };
 }
+
+// Screen-space scene units are CSS pixels. Leave room for a fully extended
+// arm rotating toward the camera on desktops and tall mobile displays.
+export function cameraDepth(viewHeight: number) {
+  const distance = Math.max(256, viewHeight * 1.5);
+  return { distance, far: 2 * distance };
+}
