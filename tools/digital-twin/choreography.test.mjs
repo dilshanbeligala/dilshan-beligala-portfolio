@@ -6,7 +6,7 @@ test("scroll reverses deterministically across all poses", () => {
   const journey = Array.from({ length: 1001 }, (_, i) => chapterAt(i / 1000));
   journey.reverse().forEach((pose,i) => assert.deepEqual(pose, chapterAt((1000-i)/1000)));
 });
-test("walk leads directly to the greeting on level ground", () => {
+test("walk leads directly to the right exit on level ground", () => {
   for (const mobile of [true, false]) {
     let x = 0;
     for (let i=0; i<=1000; i++) {
@@ -17,7 +17,7 @@ test("walk leads directly to the greeting on level ground", () => {
     }
   }
 });
-test("pose bounds stay inside desktop and mobile panels", () => {
+test("all poses stay in bounds before exit and clear the right edge at full scale", () => {
   for(const [w,h] of [[320,740],[390,844],[768,1024],[1440,900],[1920,1080]]) {
     for(let i=0;i<=1000;i++) {
       for(let frame=0; frame<frames.length; frame++) {
@@ -25,8 +25,11 @@ test("pose bounds stay inside desktop and mobile panels", () => {
       const [,left,width,pivot]=frames[pose.frame];
       const scale=figureScale(pose,w,h);
       const x=w*pose.x-(pivot-left)*scale;
-      assert.ok(x>=-1 && x+width*scale<=w+1 && pose.floor>pose.height, [w,h,i,x,x+width*scale].join(" "));
-      assert.ok(w*pose.x-(left+width-pivot)*scale>=-1 && w*pose.x+(pivot-left)*scale<=w+1);
+      const mirrored=w*pose.x-(left+width-pivot)*scale;
+      assert.ok(Math.min(x,mirrored)>=-1 && pose.floor>pose.height);
+      if(i<=690) assert.ok(Math.max(x,mirrored)+width*scale<=w+1);
+      else assert.equal(scale,figureScale({...pose,x:.5},w,h));
+      if(i===1000) assert.ok(Math.min(x,mirrored)>w);
       }
     }
   }
@@ -60,7 +63,7 @@ test("fast flicks, direction changes and idle endpoints settle",()=>{
     assert.ok(m.resting);
     assert.equal(m.progress,goal);
   }
-  assert.equal(characterAt(m).frame,2);
+  assert.equal(m.facing,1);
 });
 test("recoil does not trigger an unwanted turn",()=>{
   const m=startMotion(.4);

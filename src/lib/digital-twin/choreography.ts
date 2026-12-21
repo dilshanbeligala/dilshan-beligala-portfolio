@@ -25,33 +25,32 @@ export function chapterAt(progress: number, narrow = false) {
   const p = clamp(progress);
   const ramp = (start: number, end: number) => smooth((p - start) / (end - start));
   const approach = ramp(0, .20);
-  const track = ramp(.2, .78);
-  const exit = ramp(.75, .91);
-  const side = narrow ? .5 : .735;
+  const track = ramp(.2, .67);
+  const exit = ramp(.69, .99);
   const large = narrow ? .50 : .66;
   return {
     approach,
-    x: .11 + .39 * approach + (side - .5) * exit,
+    x: .11 + .39 * approach + .9 * exit,
     floor: .875,
     height: large,
     intro: 1 - ramp(.07,.14),
-    words: ramp(.14,.21) * (1 - ramp(.76,.86)),
-    outro: ramp(.92,.98),
+    words: ramp(.14,.21) * (1 - ramp(.78,.9)),
+    outro: ramp(.82,.93),
     track,
   };
 }
 
 export function figureScale(pose: ReturnType<typeof chapterAt> & {frame: number}, width: number, height: number) {
   const [,,,,top,sole] = frames[pose.frame];
-  // Reserve clearance for the longest stride even on tall, narrow phones.
-  const edge = Math.min(pose.x, 1 - pose.x);
+  // Guard only the entrance so the walker exits at full scale.
+  const edge = pose.x;
   return Math.min(pose.height * height, width * (width < 700 ? .99 : .78), width * (edge / .4)) / (sole - top);
 }
 
 export function startMotion(progress: number) {
   return {
-    progress, extreme: progress, velocity: 0, direction: progress >= .9 ? -1 : 1,
-    facing: progress >= .9 ? 0 : 1,
+    progress, extreme: progress, velocity: 0, direction: 1,
+    facing: 1,
     phase: 0, cadence: 0, effort: 0, resting: true,
   };
 }
@@ -85,9 +84,8 @@ export function advance(m: Motion, target: number, seconds: number, w: number, h
       m.direction *= -1;
       m.extreme = target;
     }
-    const closing = m.progress >= .91 && target >= .91;
-    const desired = closing ? 0 : m.direction;
-    const turning = desired !== 0 && desired !== m.facing;
+    const desired = m.direction;
+    const turning = desired !== m.facing;
     if (!wasMoving || !turning) {
       m.facing = approach(m.facing, desired, dt * 6.4);
     }
@@ -135,7 +133,7 @@ const cycle = [3, 4, 5, 12, 7, 11, 5, 6, 1, 3] as const;
 export function characterAt(m: Motion) {
   const angle = Math.abs(m.facing);
   const mirror = m.facing < 0 && angle >= .18;
-  if (angle < .18) return { frame: m.progress >= .91 ? 2 : 0, mirror };
+  if (angle < .18) return { frame: 0, mirror };
   if (angle < .52) return { frame: 10, mirror };
   if (angle < .88) return { frame: 9, mirror };
   if (m.effort < .16) return { frame: 8, mirror };
