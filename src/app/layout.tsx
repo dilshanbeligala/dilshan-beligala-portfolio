@@ -3,8 +3,6 @@ import { professionalTitle } from "@/lib/portfolio";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./theme.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { initializeTheme } from "@/lib/theme";
 import { NeuralConstellation } from "@/components/neural-constellation";
 import "./professional.css";
 import { professionalDescription } from "@/lib/professional-history";
@@ -29,14 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      suppressHydrationWarning
+      data-theme="light"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        {/* The inline bootstrap must run before the browser paints the body. */}
-        <script dangerouslySetInnerHTML={{ __html: initializeTheme }} />
-      </head>
-      <body className="min-h-full flex flex-col"><ThemeProvider />{children}<NeuralConstellation /></body>
+      <body className="min-h-full flex flex-col">{children}<NeuralConstellation /></body>
     </html>
   );
 }

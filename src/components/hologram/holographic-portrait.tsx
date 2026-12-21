@@ -110,8 +110,7 @@ export function HolographicPortrait({ pointer }: { pointer: RefObject<PointerTar
       <CodeRain wordMix={wordMix} pointer={pointer} reveal={reveal.progress} enabled={animateCode && initialized && !failed} active={visible && tabVisible} />
       <div className="hologram-reticle" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="hologram-fallback" aria-hidden="true">
-        <motion.div className="portrait-static-layer" style={{ opacity: digitalOpacity }}><Image className="portrait-preview-dark" src={hologram.fallbackUrl.dark} alt="" width={768} height={768} preload unoptimized draggable={false} />
-          <Image className="portrait-preview-light" src={hologram.fallbackUrl.light} alt="" width={768} height={768} loading="eager" unoptimized draggable={false} /></motion.div>
+        <motion.div className="portrait-static-layer" style={{ opacity: digitalOpacity }}><Image src={hologram.fallbackUrl.dark} alt="" width={768} height={768} preload unoptimized draggable={false} /></motion.div>
         <motion.div className="portrait-static-layer" style={{ opacity: reveal.progress }}><Image src={hologram.realFallbackUrl} alt="" width={768} height={768} sizes="(max-width: 700px) 100vw, 56vw" draggable={false} /></motion.div>
       </div>
       {shouldRender && <div className="hologram-canvas" aria-hidden="true"><RenderBoundary onFailure={fail}><HologramScene wordMix={wordMix} cursor={cursor} pointer={pointer} reveal={reveal.progress} quality={quality} active={visible && tabVisible} onReady={markReady} onFailure={fail} /></RenderBoundary></div>}

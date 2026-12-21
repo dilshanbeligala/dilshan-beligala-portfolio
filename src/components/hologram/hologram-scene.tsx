@@ -1,13 +1,12 @@
 "use client";
 
-import { watchResolvedTheme } from "../theme-provider";
 
 import type { MotionValue } from "motion/react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { BufferAttribute, Color, DynamicDrawUsage, Group, MathUtils, Mesh, Points, ShaderMaterial, SRGBColorSpace, Texture, Vector2, Vector3 } from "three";
 import { hologram, qualityPresets, type PointerTarget, type Quality } from "@/lib/hologram/config";
-import { createDetailGeometry, createFaceGeometry, decodePoints, decodePortrait, type PortraitData } from "@/lib/hologram/geometry";
+import { createDetailGeometry, createFaceGeometry, decodePortrait, type PortraitData } from "@/lib/hologram/geometry";
 import { createWordSampler, hologramFrame, hologramWords } from "@/lib/hologram/word-cycle";
 import palettes from "@/lib/hologram/palettes.json";
 import { detailFragmentShader, detailVertexShader, faceFragmentShader, faceVertexShader } from "@/lib/hologram/shaders";
@@ -42,9 +41,9 @@ function RendererLifecycle({ onFailure }: Pick<SceneProps, "onFailure">) {
   return null;
 }
 
-type Assets = { data: PortraitData; lightPoints: ReturnType<typeof decodePoints>; texture: Texture };
+type Assets = { data: PortraitData; texture: Texture };
 
-function Sculpture({ data, lightPoints, texture, pointer, cursor, reveal, wordMix, quality, active, onReady }: Omit<SceneProps, "onFailure"> & Assets) {
+function Sculpture({ data, texture, pointer, cursor, reveal, wordMix, quality, active, onReady }: Omit<SceneProps, "onFailure"> & Assets) {
   const group = useRef<Group>(null);
   const photo = useRef<Mesh>(null);
   const portrait = useRef<Points>(null);
@@ -55,21 +54,17 @@ function Sculpture({ data, lightPoints, texture, pointer, cursor, reveal, wordMi
   const wordIndex = useRef(-1);
   const wordSampler = useRef<ReturnType<typeof createWordSampler>>(null);
   const hasRendered = useRef(false);
-  const themeTarget = useRef(0);
   const skipDelta = useRef(true);
   const { size, gl } = useThree();
   const preset = qualityPresets[quality];
   const detail = useMemo(() => createDetailGeometry(data), [data]);
   const dark = useMemo(() => createFaceGeometry(data, data.surface), [data]);
-  const light = useMemo(() => createFaceGeometry(lightPoints, data.surface), [lightPoints, data.surface]);
   useLayoutEffect(() => {
     wordSampler.current = createWordSampler();
-    for (const geometry of [dark, light]) {
-      const positions = geometry.getAttribute("position");
-      const target = new BufferAttribute(new Float32Array(positions.count * 3), 3).setUsage(DynamicDrawUsage);
-      geometry.setAttribute("aWordTarget", target);
-    }
-  }, [dark, light]);
+    const positions = dark.getAttribute("position");
+    const target = new BufferAttribute(new Float32Array(positions.count * 3), 3).setUsage(DynamicDrawUsage);
+    dark.setAttribute("aWordTarget", target);
+  }, [dark]);
 
   const uniforms = useMemo(() => {
     const colors = ({ shadow, mid, highlight, violet }: typeof palettes.dark) =>
@@ -96,12 +91,8 @@ function Sculpture({ data, lightPoints, texture, pointer, cursor, reveal, wordMi
 
   useLayoutEffect(() => {
     dark.setDrawRange(0, Math.min(preset.particles, data.seeds.length));
-    light.setDrawRange(0, Math.min(preset.lightParticles, lightPoints.seeds.length));
-  }, [dark, light, preset, data.seeds.length, lightPoints.seeds.length]);
-  useEffect(() => () => { dark.dispose(); light.dispose(); detail.dispose(); }, [dark, light, detail]);
-  useLayoutEffect(() => watchResolvedTheme(theme => {
-    themeTarget.current = theme === "light" ? 1 : 0;
-  }), []);
+  }, [dark, preset, data.seeds.length]);
+  useEffect(() => () => { dark.dispose(); detail.dispose(); }, [dark, detail]);
   useLayoutEffect(() => { skipDelta.current = true; }, [active]);
 
   useFrame((_, frameDelta) => {
@@ -118,12 +109,10 @@ function Sculpture({ data, lightPoints, texture, pointer, cursor, reveal, wordMi
     if (progress <= .004) cycleTime.current += delta;
     const frame = hologramFrame(cycleTime.current);
     if (wordIndex.current !== frame.index && wordSampler.current) {
-      for (const geometry of [dark, light]) {
-        const target = geometry.getAttribute("aWordTarget");
-        const positions = geometry.getAttribute("position");
-        wordSampler.current(hologramWords[frame.index], target.array as Float32Array, positions.array as Float32Array);
-        target.needsUpdate = true;
-      }
+      const target = dark.getAttribute("aWordTarget");
+      const positions = dark.getAttribute("position");
+      wordSampler.current(hologramWords[frame.index], target.array as Float32Array, positions.array as Float32Array);
+      target.needsUpdate = true;
       wordIndex.current = frame.index;
     }
     const visibility = 1 - MathUtils.smoothstep(progress, 0, .55);
@@ -135,9 +124,6 @@ function Sculpture({ data, lightPoints, texture, pointer, cursor, reveal, wordMi
     points.uReveal.value = initializing ? 0 : progress;
     points.uPointSize.value = preset.pointSize * size.height / 768;
     points.uDpr.value = gl.getPixelRatio();
-    // The selected geometry and its tone interpretation change in the same draw.
-    portrait.current.geometry = themeTarget.current === 1 ? light : dark;
-    points.uLightTheme.value = themeTarget.current;
 
     detail.uTime.value = elapsed.current;
     detail.uReveal.value = points.uReveal.value;
@@ -185,10 +171,9 @@ export default function HologramScene(props: SceneProps) {
     let texture: Texture | undefined;
     let bitmap: ImageBitmap | undefined;
     const load = async () => {
-      const [response, particles, lightParticles, surface] = await Promise.all([
+      const [response, particles, surface] = await Promise.all([
         fetch(hologram.textureUrl, { signal: controller.signal, credentials: "same-origin" }),
         get(hologram.particlesUrl),
-        get(hologram.lightParticlesUrl),
         get(hologram.detailUrl),
       ]);
       if (!response.ok) throw new Error("Portrait detail unavailable.");
@@ -199,7 +184,7 @@ export default function HologramScene(props: SceneProps) {
       texture.colorSpace = SRGBColorSpace;
       texture.flipY = false;
       texture.needsUpdate = true;
-      if (!controller.signal.aborted) setAssets({ data: decodePortrait(particles, surface), lightPoints: decodePoints(lightParticles), texture });
+      if (!controller.signal.aborted) setAssets({ data: decodePortrait(particles, surface), texture });
     };
     load().catch(() => {
       texture?.dispose(); bitmap?.close();

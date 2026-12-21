@@ -1,4 +1,4 @@
-.twin-chapter { height: 430svh; position: relative; background: #faf9fa; color: #0a203a; }
+.twin-chapter { height: 430svh; position: relative; background: #fff; color: #0a203a; }
 .twin-chapter[hidden] { display: none; }
 .twin-panel {
   position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate;
@@ -8,7 +8,7 @@
 .twin-skip {
   position: absolute; right: 6%; bottom: 3%; padding: .65rem;
   font-size: .9rem; color: #0a203a; z-index: 2; text-decoration: underline; text-underline-offset: .28em;
-  background: #faf9fa; border-radius: .3rem;
+  background: #fff; border-radius: .3rem;
 }
 .twin-panel::before {
   content: ""; position: absolute; inset: 87.5% 0 auto; height: 1px; background: #bccbd6;
@@ -19,11 +19,11 @@
 .twin-copy small { display: block; margin-top: 1rem; font-size: clamp(1rem,1.8vw,2rem); letter-spacing: -.02em; font-weight: 400; color: #365368; }
 .twin-strip { position: absolute; display: flex; width: 300%; top: 39%; opacity: var(--words); font-size: min(24vw,27svh); line-height: 1; letter-spacing: -.075em; font-weight: 650; color: #174579; }
 .twin-strip span { flex: 1; text-align: center; }
-.twin-stairs { position: absolute; inset: 0; display: flex; align-items: flex-end; opacity: var(--steps); color: white; }
-.twin-stairs span { flex: 1; height: 12.5%; background: #082038; border-top: 2px solid #44c8ec; padding-top: 2svh; text-align: center; font-size: clamp(.8rem,2vw,2rem); box-sizing: border-box; }
-.twin-stairs span:nth-child(2) { height: 19%; background: #0c3049; }
-.twin-stairs span:nth-child(3) { height: 25.5%; background: #103c57; }
-.twin-stairs span:nth-child(4) { height: 32%; background: #12516b; }
+.twin-stairs { position: absolute; inset: 0; display: flex; align-items: flex-end; opacity: var(--steps); color: #0a3652; }
+.twin-stairs span { flex: 1; height: 12.5%; background: #f4f9fd; border-top: 2px solid #1386ab; padding-top: 2svh; text-align: center; font-size: clamp(.8rem,2vw,2rem); box-sizing: border-box; }
+.twin-stairs span:nth-child(2) { height: 19%; background: #eaf5fc; }
+.twin-stairs span:nth-child(3) { height: 25.5%; background: #e0f0fa; }
+.twin-stairs span:nth-child(4) { height: 32%; background: #d6eaf7; }
 @media (max-width:699px) {
   .twin-copy { top: 19%; left: 0; width: 100%; text-align: center; font-size: min(12vw,9svh); }
   .twin-copy small { margin-top: .45rem; font-size: min(4vw,3.3svh); }
