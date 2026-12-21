@@ -4,7 +4,7 @@ This additive feature is independent of the existing hologram. No hologram sourc
 
 ## Character asset
 
-`public/models/dilshan-character.glb` is an original stylized approximation based on the owner's existing public front-facing portrait. It contains a textured 3D head, dark swept hair, navy hoodie with cyan details, charcoal trousers, white sneakers and watch; a 16-joint skeletal rig with weighted sleeve/trouser meshes; and seven original in-place clips: Idle, Walk, Wave, Point, Think, Type and Read. The portrait is processed locally; no external avatar services are used.
+`public/models/dilshan-character.glb` is an original stylized approximation based on the owner's existing public front-facing portrait. It contains a textured 3D head, dark swept hair, curved cobalt visor, black leather jacket with piping, white shirt, cargo trousers and blue high-tops; a 16-joint skeletal rig with weighted sleeve/trouser meshes; and seven original in-place clips: Idle, Walk, Wave, Point, Think, Type and Read. The portrait is processed locally; no external avatar services are used.
 
 The source is `tools/digital-twin/build_character.py`. Rebuild with Blender 4.3 from the repository root:
 ```sh

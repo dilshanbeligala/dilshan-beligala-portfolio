@@ -43,11 +43,11 @@ test("card clipping preserves only unobstructed regions", async () => {
 
 test("stride phase follows travel, remains still at rest and reverses facing", () => {
   const initial = { x: 0, phase: 0, weight: 0, yaw: 0 };
-  const step = advanceMotion(initial, 90, 183, .06, 0);
+  const step = advanceMotion(initial, 90, 190, .06, 0);
   assert.ok(Math.abs(step.phase - step.x / 112) < 1e-6);
   assert.ok(step.yaw > 0);
-  assert.equal(advanceMotion(step, step.x, 183, .06, 0).phase, step.phase);
-  assert.ok(advanceMotion(step, 0, 183, .1, 0).yaw < 0);
+  assert.equal(advanceMotion(step, step.x, 190, .06, 0).phase, step.phase);
+  assert.ok(advanceMotion(step, 0, 190, .1, 0).yaw < 0);
 });
 test("frame rate does not change stride or path", () => {
   function run(fps) {

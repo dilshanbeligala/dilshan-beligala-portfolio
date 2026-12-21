@@ -19,3 +19,14 @@ test("character GLB is self-contained, budgeted, skinned and animated", () => {
   assert.ok(gltf.buffers.every(b => !b.uri));
   assert.ok(gltf.images.every(i => i.bufferView !== undefined && !i.uri));
 });
+
+test("outfit materials are bound to skinned geometry", () => {
+  const asset = readFileSync(new URL("../../public/models/dilshan-character.glb", import.meta.url));
+  const model = JSON.parse(asset.toString("utf8", 20, 20 + asset.readUInt32LE(12)));
+  const names = model.meshes.flatMap(mesh => mesh.primitives
+    .filter(p => p.attributes.JOINTS_0 !== undefined)
+    .map(p => model.materials[p.material].name));
+  for (const name of ["Ink leather", "Cobalt mirror", "Black ripstop", "Ultramarine", "Brushed hardware"]) {
+    assert.ok(names.includes(name), name);
+  }
+});

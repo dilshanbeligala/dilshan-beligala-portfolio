@@ -51,8 +51,9 @@ export function DigitalTwin() {
       started = true;
       const token = generation;
       try {
-        const [THREE, { GLTFLoader }] = await Promise.all([
+        const [THREE, { GLTFLoader }, { RoomEnvironment }] = await Promise.all([
           import("three"), import("three/addons/loaders/GLTFLoader.js"),
+          import("three/addons/environments/RoomEnvironment.js"),
         ]);
         if (signal.aborted || token !== generation) return;
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
@@ -61,10 +62,10 @@ export function DigitalTwin() {
         camera.position.z = 10;
         const root = new THREE.Group();
         scene.add(root, new THREE.HemisphereLight(0xe3f5ff, 0x27354b, 2));
-        const key = new THREE.DirectionalLight(0xffffff, 2.2);
+        const key = new THREE.DirectionalLight(0xfff6eb, 2.05);
         key.position.set(3, 5, 6);
         scene.add(key);
-        const rim = new THREE.DirectionalLight(0x22d3ee, 1.4);
+        const rim = new THREE.DirectionalLight(0x84dbff, 2.4);
         rim.position.set(-3, 2, -3);
         scene.add(rim);
         const local = new AbortController();
@@ -90,6 +91,20 @@ export function DigitalTwin() {
           renderer.clear();
           renderer.dispose();
         };
+        // Reflections for the visor and leather stay local to this scene.
+        if (window.innerWidth >= 768) {
+          const environment = new RoomEnvironment();
+          const generator = new THREE.PMREMGenerator(renderer);
+          try {
+            const reflections = generator.fromScene(environment, .04, .1, 100, { size: 128 });
+            scene.environment = reflections.texture;
+            scene.environmentIntensity = .48;
+            local.signal.addEventListener("abort", () => reflections.dispose(), { once: true });
+          } finally {
+            environment.dispose();
+            generator.dispose();
+          }
+        }
         const gltf = await new GLTFLoader().loadAsync(assetUrl);
         if (signal.aborted || token !== generation) { cleanupModel(gltf.scene); return; }
         const model = gltf.scene;
@@ -196,7 +211,7 @@ export function DigitalTwin() {
           }
           const first = anchors[0]?.top ?? 0;
           const pose = inChapter ? {
-            x: chapter.x * 2 - 1, index: -2, clip: chapter.intro > .8 ? "Wave" : "Walk",
+            x: chapter.x * 2 - 1, index: -2, clip: chapter.intro > .8 ? "Idle" : "Walk",
           } : resolvePose(anchors, scroll + Math.min(h * .55, Math.max(0, scroll - first) * .55), direction);
           renderer.setScissorTest(false);
           renderer.clear();
@@ -210,8 +225,8 @@ export function DigitalTwin() {
             target, height, delta, restingYaw);
           if (inChapter && chapter.words > .01) {
             motion.phase = (chapter.track * 4) % 1;
-            motion.weight = Math.sin(Math.PI * chapter.track) ** .45;
-            motion.yaw = THREE.MathUtils.damp(motion.yaw, chapter.facing * direction, 24, delta);
+            motion.weight = Math.sin(Math.PI * chapter.track) ** .45 * Math.exp(-Math.max(0, now - lastScroll - 110) / 170);
+            motion.yaw = THREE.MathUtils.damp(motion.yaw, chapter.facing * direction * motion.weight, 12, delta);
           }
           const centerX = inChapter ? target : motion.x;
           const floorY = inChapter ? h * chapter.floor - release : h * .84;

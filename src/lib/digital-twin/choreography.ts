@@ -51,7 +51,7 @@ export function advanceMotion(last: MotionState, target: number, height: number,
   const facing = speed > .025 ? Math.sign(step) * 1.37 : restingYaw;
   return {
     x: last.x + step,
-    phase: (last.phase + Math.abs(step) / (height * (1.12 / 1.83))) % 1,
+    phase: (last.phase + Math.abs(step) / (height * (1.12 / 1.90))) % 1,
     weight,
     yaw: last.yaw + (facing - last.yaw) * (1 - Math.exp(-11 * seconds)),
   };
@@ -107,7 +107,7 @@ export function chapterAt(progress: number) {
   return {
     x: .72 - .22 * approach - .375 * wide + .75 * travel,
     floor: .84 - .065 * rise,
-    height: .55 - .28 * wide,
+    height: .61 - .34 * wide,
     intro: 1 - ramp(.04, .16),
     words: ramp(.10, .18) * (1 - ramp(.43, .53)),
     track: clamp((p - .18) / .25),
