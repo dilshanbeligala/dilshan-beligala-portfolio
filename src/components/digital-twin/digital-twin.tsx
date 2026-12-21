@@ -59,8 +59,6 @@ export function DigitalTwin() {
         scene.add(rim);
         const local = new AbortController();
         let raf = 0;
-        let mixer: InstanceType<typeof THREE.AnimationMixer> | undefined;
-        let model: InstanceType<typeof THREE.Object3D> | undefined;
         const cleanupModel = (object: InstanceType<typeof THREE.Object3D>) => {
           const materials = new Set<InstanceType<typeof THREE.Material>>();
           const textures = new Set<InstanceType<typeof THREE.Texture>>();
@@ -76,18 +74,21 @@ export function DigitalTwin() {
           textures.forEach(texture => texture.dispose());
           materials.forEach(material => material.dispose());
         };
-        let layout: ResizeObserver | undefined;
         dispose = () => {
-          local.abort(); cancelAnimationFrame(raf); layout?.disconnect();
-          mixer?.stopAllAction();
-          if (model) { mixer?.uncacheRoot(model); cleanupModel(model); }
+          local.abort(); cancelAnimationFrame(raf);
           renderer.setScissorTest(false);
           renderer.clear();
           renderer.dispose();
         };
         const gltf = await new GLTFLoader().loadAsync(assetUrl);
         if (signal.aborted || token !== generation) { cleanupModel(gltf.scene); return; }
-        model = gltf.scene;
+        const model = gltf.scene;
+        const mixer = new THREE.AnimationMixer(model);
+        local.signal.addEventListener("abort", () => {
+          mixer.stopAllAction();
+          mixer.uncacheRoot(model);
+          cleanupModel(model);
+        }, { once: true });
         let skinned = false;
         model.traverse(node => { if (node instanceof THREE.SkinnedMesh) skinned = true; });
         const clips = new Map(gltf.animations.map(clip => [clip.name, clip]));
@@ -98,7 +99,6 @@ export function DigitalTwin() {
         if (!Number.isFinite(size.y) || size.y <= 0) throw new Error("Invalid character dimensions");
         model.position.set(-center.x, -bounds.min.y, -center.z);
         root.add(model);
-        mixer = new THREE.AnimationMixer(model);
         let active: InstanceType<typeof THREE.AnimationAction> | undefined;
         let activeName = "";
         let anchors: Anchor[] = [];
@@ -149,7 +149,7 @@ export function DigitalTwin() {
           root.rotation.y = THREE.MathUtils.lerp(root.rotation.y, pose.direction * (pose.x > 0 ? -.28 : .28), Math.min(1, delta * 8));
           const clipName = now - lastScroll > 180 && pose.clip === "Walk" ? "Idle" : pose.clip;
           const actualName = clips.has(clipName) ? clipName : "Idle";
-          if (activeName !== actualName && mixer) {
+          if (activeName !== actualName) {
             const clip = clips.get(actualName);
             if (clip) {
               const next = mixer.clipAction(clip);
@@ -158,7 +158,7 @@ export function DigitalTwin() {
               active = next; activeName = actualName;
             }
           }
-          mixer?.update(delta);
+          mixer.update(delta);
           // The viewport mask opens from the section's side. No alpha fade or teleport reset.
           const left = Math.max(0, Math.floor(centerX - halfWidth));
           const right = Math.min(w, Math.ceil(centerX + halfWidth));
@@ -169,7 +169,8 @@ export function DigitalTwin() {
           renderer.render(scene, camera);
           renderer.setScissorTest(false);
         }
-        layout = new ResizeObserver(invalidate);
+        const layout = new ResizeObserver(invalidate);
+        local.signal.addEventListener("abort", () => layout.disconnect(), { once: true });
         layout.observe(document.documentElement);
         const main = document.querySelector("main");
         if (main) layout.observe(main);
