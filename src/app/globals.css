@@ -1311,3 +1311,53 @@ footer p {
 /* Keep the longer professional brand readable without crowding navigation. */
 .brand-name>span { white-space:normal; max-width: 17ch; }
 .role { overflow-wrap: anywhere; }
+
+/* Reserve the left viewport edge for the opening portrait. */
+.hero:has(.opening-pose) {
+  --edge-space: max(17vw, calc(50% - 620px));
+  max-width: none;
+  padding-left: var(--edge-space);
+  padding-right: max(5%, calc(50% - 750px));
+}
+.hero:has(.opening-pose) .name { font-size: min(6.45vw, 110px); }
+.opening-pose {
+  position: absolute;
+  left: calc(-1 * var(--edge-space));
+  top: 1rem;
+  width: min(24vw, 410px);
+  max-width: none;
+  /* The raised sole is 11.4% from the left of the transparent sheet. */
+  translate: -11.4% 0;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 740px) {
+  .hero:has(.opening-pose) {
+    --edge-space: 5vw;
+    padding-inline: var(--edge-space);
+  }
+  .hero:has(.opening-pose) .name {
+    font-size: 11.5vw;
+    margin-left: 16vw;
+  }
+  .hero:has(.opening-pose) .eyebrow {
+    margin-left: 16vw;
+    margin-bottom: 14px;
+    font-size: clamp(.55rem, 2.45vw, .6875rem);
+  }
+  .opening-pose { top: 0; width: 21vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .opening-pose {
+      animation: leave-edge linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 55svh;
+    }
+  }
+}
+@keyframes leave-edge {
+  0%, 40% { opacity: 1; }
+  100% { opacity: 0; }
+}

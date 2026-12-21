@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ResumeSection } from "@/components/resume/resume-section";
 import { BlogsSection } from "@/components/blogs/blogs-section";
 import { TestimonialsSection } from "@/components/testimonials/testimonials-section";
@@ -26,6 +27,9 @@ export default function Home() {
     <main id="main">
       <HeroStage>
         <div className="hero-content">
+          {process.env.DIGITAL_TWIN_ENABLED !== "false" && (
+            <Image className="opening-pose" src="/character/lean.webp" alt="" width={640} height={960} unoptimized loading="eager" draggable={false} />
+          )}
           <p className="eyebrow entrance"><span className="status-dot" /> ENGINEERING × IMAGINATION</p>
           <GlitchTypography lines={heroName} label="Dilshan Beligala." />
           <p className="role entrance">{professionalTitle.toUpperCase()} <span className="role-separator">/</span> <span className="role-title">CREATIVE THINKER</span></p>
