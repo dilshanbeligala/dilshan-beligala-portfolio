@@ -15,6 +15,17 @@ export interface BlogPost {
 
 export const blogPosts: readonly BlogPost[] = [
   {
+    id: "amazon-s3-buckets-explained",
+    title: "Amazon S3 Buckets Explained: A Complete Guide for Software Engineers",
+    summary: "Learn how Amazon S3 object storage works, from buckets, storage classes and IAM policies to presigned URLs, encryption, lifecycle management, cost optimization and production file upload architecture using Flutter, React, Node.js and ASP.NET Core.",
+    href: "https://dilshanbeligala.medium.com/amazon-s3-buckets-explained-a-complete-guide-for-software-engineers-53bf74320341",
+    category: "Cloud Computing",
+    publishedAt: "2026-12-21",
+    publishedLabel: "December 21, 2026",
+    platform: "Medium",
+    cover: { src: "/images/blogs/amazon-s3-buckets.webp", alt: "Amazon S3 illustrated with a storage bucket, file types, security, storage classes, presigned URLs and application integration." },
+  },
+  {
     id: "offline-databases-mobile-development",
     title: "The Ultimate Guide to Offline Databases for Mobile App Development: How to Choose the Right One",
     summary: "Compare relational, object, document and key-value databases across mobile platforms. Explore database selection criteria, offline-first architecture, synchronization, conflict resolution, security and practical application use cases.",
