@@ -14,8 +14,12 @@ export const frames = [
   [1, 950, 255, 1084, 24, 702],
   [1, 1350, 295, 1480, 24, 703],
   [1, 1720, 420, 1883, 29, 704],
+  [2, 150, 225, 260, 24, 705],
+  [2, 530, 280, 665, 24, 703],
+  [2, 930, 290, 1070, 24, 706],
+  [2, 1280, 455, 1500, 24, 705],
+  [2, 1780, 280, 1888, 24, 704],
 ] as const;
-const stride = [3, 4, 5, 6, 7] as const;
 
 export function chapterAt(progress: number, narrow = false) {
   const p = clamp(progress);
@@ -28,11 +32,7 @@ export function chapterAt(progress: number, narrow = false) {
   const rise = [1/6, .5, 5/6].reduce((n, t) => n + smooth((walk - t + .06) / .12), 0);
   const side = narrow ? .5 : .735;
   const large = narrow ? .50 : .66;
-  const frame = p < .145 ? 0 : p >= .91 ? 2 :
-    p < .21 || (p >= .47 && p < .56) ? 1 :
-    stride[Math.floor((track * 7 + wide * 2 + walk * (narrow ? 3 : 7)) * stride.length) % stride.length];
   return {
-    frame,
     x: side + (.5 - side) * approach - .375 * wide + .75 * walk + (side - .875) * exit,
     floor: .875 - .065 * rise * (1 - exit),
     height: large + ((narrow ? .22 : .285) - large) * (wide - exit),
@@ -44,9 +44,95 @@ export function chapterAt(progress: number, narrow = false) {
   };
 }
 
-export function figureScale(pose: ReturnType<typeof chapterAt>, width: number, height: number) {
+export function figureScale(pose: ReturnType<typeof chapterAt> & {frame: number}, width: number, height: number) {
   const [,,,,top,sole] = frames[pose.frame];
   // Reserve clearance for the longest stride even on tall, narrow phones.
   const edge = Math.min(pose.x, 1 - pose.x);
-  return Math.min(pose.height * height, width * (width < 700 ? .99 : .78), width * edge / .4) / (sole - top);
+  return Math.min(pose.height * height, width * (width < 700 ? .99 : .78), width * Math.min(edge / .4, 1 - .69 * pose.steps)) / (sole - top);
+}
+
+export function startMotion(progress: number) {
+  return {
+    progress, extreme: progress, velocity: 0, direction: progress >= .9 ? -1 : 1,
+    facing: progress <= .1 || progress >= .9 ? 0 : 1,
+    phase: 0, effort: 0, resting: true,
+  };
+}
+
+export type Motion = ReturnType<typeof startMotion>;
+const approach = (from: number, to: number, amount: number) =>
+  from + Math.sign(to - from) * Math.min(Math.abs(to - from), amount);
+
+// Integrate in small time steps so a 60 Hz display and a 120 Hz display
+// see the same braking distance. The browser still owns native scrolling.
+export function advance(m: Motion, target: number, seconds: number, w: number, h: number) {
+  const narrow = w < 700;
+  let remaining = Math.min(.064, seconds);
+  while (remaining > 0) {
+    const dt = Math.min(remaining, 1/120);
+    remaining -= dt;
+    const error = target - m.progress;
+    const wasMoving = Math.abs(m.velocity) > .015;
+    // Ignore sub-pixel reversals and trackpad recoil.
+    const travel = (target - m.extreme) * m.direction;
+    if (travel > 0) m.extreme = target;
+    if (travel < -.004) {
+      m.direction *= -1;
+      m.extreme = target;
+    }
+    const opening = m.progress <= .105 && target <= .105;
+    const closing = m.progress >= .91 && target >= .91;
+    const desired = opening || closing ? 0 : m.direction;
+    const turning = desired !== 0 && desired !== m.facing;
+    if (!wasMoving || !turning) {
+      m.facing = approach(m.facing, desired, dt * 6.4);
+    }
+
+    const before = chapterAt(m.progress, narrow);
+    if (turning) {
+      m.velocity = approach(m.velocity, 0, dt * 11);
+      m.progress = clamp(m.progress + m.velocity * dt);
+    } else {
+      // Exact critically damped spring response to a fixed scroll target.
+      const omega = 24;
+      const decay = Math.exp(-omega * dt);
+      const b = m.velocity - omega * error;
+      m.velocity = Math.max(-1.6, Math.min(1.6, (m.velocity - omega * b * dt) * decay));
+      m.progress = clamp(approach(m.progress, target + (b * dt - error) * decay, dt * 1.6));
+    }
+    if (Math.abs(m.progress-target) < .00012 && Math.abs(m.velocity) < .006) {
+      m.progress = target;
+      m.velocity = 0;
+    }
+    const after = chapterAt(m.progress, narrow);
+    const height = Math.min(h * after.height, w * (narrow ? .99 : .78));
+    const distance = Math.hypot((after.x-before.x)*w, (after.floor-before.floor)*h)
+      + Math.abs(after.track-before.track)*w*2;
+    const cadence = Math.min(2.25, distance / (height * .82 * dt));
+    const moving = !turning && Math.abs(m.facing) === 1 && cadence > .035;
+    m.effort = approach(m.effort, moving ? Math.min(1, .25 + cadence * 3) : 0, dt * (moving ? 8 : 5));
+    if (moving) {
+      m.phase = (m.phase + cadence * dt) % 1;
+    } else if (m.effort) {
+      // Finish the current half-step under deceleration.
+      m.phase = approach(m.phase, Math.ceil(m.phase*2)/2, dt * 2.6) % 1;
+    } else {
+      m.phase = 0;
+    }
+    m.resting = m.progress === target && !m.velocity && !m.effort && m.facing === desired;
+  }
+}
+
+// Contact, compression, passing and swing, then the opposite leg.
+// The forward order is identical in both directions.
+const cycle = [3, 4, 5, 12, 7, 11, 5, 6, 1, 3] as const;
+
+export function characterAt(m: Motion) {
+  const angle = Math.abs(m.facing);
+  const mirror = m.facing < 0 && angle >= .18;
+  if (angle < .18) return { frame: m.progress >= .91 ? 2 : 0, mirror };
+  if (angle < .52) return { frame: 10, mirror };
+  if (angle < .88) return { frame: 9, mirror };
+  if (m.effort < .16) return { frame: 8, mirror };
+  return { frame: cycle[Math.floor(m.phase * cycle.length)], mirror };
 }

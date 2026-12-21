@@ -1,13 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chapterAt, frames, figureScale } from "../../src/lib/digital-twin/choreography.ts";
+import { advance, startMotion, characterAt, chapterAt, frames, figureScale } from "../../src/lib/digital-twin/choreography.ts";
 
-test("the original three poses open, stride and close the chapter", () => {
-  assert.deepEqual([0,.17,1].map(p => chapterAt(p).frame), [0,1,2]);
-});
 test("scroll reverses deterministically across all poses", () => {
   const journey = Array.from({ length: 1001 }, (_, i) => chapterAt(i / 1000));
-  assert.equal(new Set(journey.map(p => p.frame)).size, frames.length);
   journey.reverse().forEach((pose,i) => assert.deepEqual(pose, chapterAt((1000-i)/1000)));
 });
 test("each stair landing lines up with its CSS platform", () => {
@@ -20,11 +16,73 @@ test("each stair landing lines up with its CSS platform", () => {
 test("pose bounds stay inside desktop and mobile panels", () => {
   for(const [w,h] of [[320,740],[390,844],[768,1024],[1440,900],[1920,1080]]) {
     for(let i=0;i<=1000;i++) {
-      const pose=chapterAt(i/1000,w<700);
+      for(let frame=0; frame<frames.length; frame++) {
+      const pose={...chapterAt(i/1000,w<700),frame};
       const [,left,width,pivot]=frames[pose.frame];
       const scale=figureScale(pose,w,h);
       const x=w*pose.x-(pivot-left)*scale;
       assert.ok(x>=-1 && x+width*scale<=w+1 && pose.floor>pose.height, [w,h,i,x,x+width*scale].join(" "));
+      assert.ok(w*pose.x-(left+width-pivot)*scale>=-1 && w*pose.x+(pivot-left)*scale<=w+1);
+      }
     }
   }
+});
+
+test("turn through front before walking left and plant both feet at rest", () => {
+  for (const hz of [30,60,120,144]) {
+    const m = startMotion(.45);
+    const seen = new Set();
+    for (let i=0;i<2*hz;i++) {
+      advance(m,.24,1/hz,1280,800);
+      const {frame,mirror}=characterAt(m);
+      seen.add(frame);
+      if (m.velocity < -.01) assert.ok(mirror);
+    }
+    for(const id of [9,10,0,8]) assert.ok(seen.has(id));
+    assert.ok(m.resting);
+    assert.deepEqual(characterAt(m),{frame:8,mirror:true});
+    assert.equal(m.progress,.24);
+  }
+});
+test("fast flicks, direction changes and idle endpoints settle",()=>{
+  const m=startMotion(0);
+  assert.equal(characterAt(m).frame,0);
+  for (const goal of [.7,.2,.85,.35,.9,.25,1,0,1]) {
+    for(let i=0;i<120;i++) {
+      advance(m,goal,1/60,390,844);
+      assert.ok(m.progress>=0 && m.progress<=1);
+      assert.ok(frames[characterAt(m).frame]);
+    }
+    assert.ok(m.resting);
+    assert.equal(m.progress,goal);
+  }
+  assert.equal(characterAt(m).frame,2);
+});
+test("recoil does not trigger an unwanted turn",()=>{
+  const m=startMotion(.4);
+  for(let i=0;i<60;i++) advance(m,.399,1/60,800,600);
+  assert.equal(m.facing,1);
+  assert.ok(m.resting);
+});
+test("mid-stride reversal brakes before pivoting, then resumes forward gait",()=>{
+  const m=startMotion(.25);
+  for(let i=0;i<10;i++) advance(m,.44,1/60,1280,800);
+  assert.ok(m.velocity>.05 && m.effort>.1);
+  const before=m.progress;
+  let front=false, walking=false;
+  for(let i=0;i<90;i++){
+    advance(m,.22,1/60,1280,800);
+    if(i===0) assert.ok(m.progress>before);
+    if(characterAt(m).frame===0) front=true;
+    if(m.velocity<-.02){
+      assert.ok(front && m.facing===-1);
+      if(m.effort>.25) walking=true;
+    }
+  }
+  assert.ok(walking && m.resting);
+});
+test("slow continuous reverse input eventually crosses the turn threshold",()=>{
+  const m=startMotion(.36);
+  for(let i=0;i<120;i++) advance(m,.36-i*.0001,1/60,1280,800);
+  assert.equal(m.facing,-1);
 });

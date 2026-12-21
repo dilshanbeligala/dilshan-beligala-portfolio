@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { chapterAt, frames, figureScale } from "@/lib/digital-twin/choreography";
+import { advance, characterAt, chapterAt, frames, figureScale, startMotion } from "@/lib/digital-twin/choreography";
 import "./digital-twin.css";
 
 // Remove only the near-white area connected to the edge of the studio set.
@@ -53,19 +53,20 @@ export function DigitalTwin() {
     let raf = 0;
     let active = false;
     let loading = false;
-    let last = -1;
-    let lastWidth = 0;
-    let lastHeight = 0;
-    const draw = () => {
+    let motion: ReturnType<typeof startMotion> | undefined;
+    let previousTime = 0;
+    const draw = (now: number) => {
       raf = 0;
       if (!active || !sprites.length || reduced.matches) return;
       const rect = section.getBoundingClientRect();
       const w = panel.clientWidth, h = panel.clientHeight;
       if (!w || !h) return;
       const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height - h)));
-      if (last === progress && lastWidth === w && lastHeight === h) return;
-      last = progress; lastWidth = w; lastHeight = h;
-      const pose = chapterAt(progress, w < 700);
+      motion ??= startMotion(progress);
+      advance(motion, progress, previousTime ? (now - previousTime) / 1000 : 1 / 60, w, h);
+      previousTime = now;
+      if (!motion.resting) raf = requestAnimationFrame(draw);
+      const pose = { ...chapterAt(motion.progress, w < 700), ...characterAt(motion) };
       for (const key of ["intro", "outro", "words", "steps"] as const) {
         panel.style.setProperty("--" + key, String(pose[key]));
       }
@@ -81,10 +82,17 @@ export function DigitalTwin() {
       }
       canvas.style.width = pixels / ratio + "px";
       canvas.style.height = rows / ratio + "px";
-      canvas.style.transform = `translate3d(${w*pose.x-(pivot-left)*scale}px,${h*pose.floor-(sole-top+6)*scale}px,0)`;
+      const anchor = pose.mirror ? width - (pivot - left) : pivot - left;
+      canvas.style.transform = `translate3d(${w*pose.x-anchor*scale}px,${h*pose.floor-(sole-top+6)*scale}px,0)`;
       ctx.clearRect(0, 0, pixels, rows);
       ctx.imageSmoothingQuality = "high";
+      ctx.save();
+      if (pose.mirror) {
+        ctx.translate(pixels, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(sprites[index], left, top - 6, width, sole - top + 12, 0, 0, pixels, rows);
+      ctx.restore();
     };
     const schedule = () => {
       if (active && !raf && !document.hidden) raf = requestAnimationFrame(draw);
@@ -93,7 +101,7 @@ export function DigitalTwin() {
       if (loading || reduced.matches || signal.aborted) return;
       loading = true;
       try {
-        const images = await Promise.all(["dilshan", "stride"].map(async name => {
+        const images = await Promise.all(["dilshan", "stride", "turn"].map(async name => {
           const img = new Image();
           img.src = "/character/" + name + ".webp";
           await img.decode();
@@ -101,7 +109,7 @@ export function DigitalTwin() {
         }));
         if (signal.aborted) return;
         sprites = images.map(prepare);
-        last = -1;
+
         schedule();
       } catch {
         section.hidden = true;
@@ -109,6 +117,7 @@ export function DigitalTwin() {
     };
     const observer = new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
+      if (!active) motion = undefined;
       if (active) { void load(); schedule(); }
     }, { rootMargin: "500px 0px" });
     const refresh = () => {
