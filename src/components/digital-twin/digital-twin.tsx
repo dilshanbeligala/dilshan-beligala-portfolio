@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scenes, resolvePose, visibleRegions, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
+import { scenes, advanceMotion, type MotionState, resolvePose, visibleRegions, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
 import "./digital-twin.css";
 
 const preferenceKey = "digital-twin-enabled";
@@ -49,7 +49,7 @@ export function DigitalTwin() {
           import("three"), import("three/addons/loaders/GLTFLoader.js"),
         ]);
         if (signal.aborted || token !== generation) return;
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
         const scene = new THREE.Scene();
         const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 100);
         camera.position.z = 10;
@@ -103,8 +103,27 @@ export function DigitalTwin() {
         if (!Number.isFinite(size.y) || size.y <= 0) throw new Error("Invalid character dimensions");
         model.position.set(-center.x, -bounds.min.y, -center.z);
         root.add(model);
-        let active: InstanceType<typeof THREE.AnimationAction> | undefined;
-        let activeName = "";
+        const idleAction = mixer.clipAction(clips.get("Idle")!).play();
+        const walk = mixer.clipAction(clips.get("Walk")!).play();
+        walk.paused = true;
+        const shade = document.createElement("canvas");
+        shade.width = shade.height = 64;
+        const ctx = shade.getContext("2d")!;
+        const falloff = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        falloff.addColorStop(0, "rgba(0,7,17,.46)");
+        falloff.addColorStop(1, "rgba(0,7,17,0)");
+        ctx.fillStyle = falloff;
+        ctx.fillRect(0, 0, 64, 64);
+        const texture = new THREE.CanvasTexture(shade);
+        const shadow = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false }));
+        scene.add(shadow);
+        local.signal.addEventListener("abort", () => {
+          texture.dispose();
+          shadow.material.dispose();
+        }, { once: true });
+        let gesture: InstanceType<typeof THREE.AnimationAction> | undefined;
+        let performed = -1;
+        let motion: MotionState | undefined;
         let anchors: Anchor[] = [];
         let blocked: Rect[] = [];
         let w = 1, h = 1, height = 120;
@@ -115,6 +134,7 @@ export function DigitalTwin() {
         function measure() {
           w = document.documentElement.clientWidth; h = window.innerHeight;
           height = Math.min(w < 768 ? 92 : 190, h * .26);
+          motion = undefined;
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1 : 1.5));
           renderer.setSize(w, h, false);
           camera.left = -w / 2; camera.right = w / 2; camera.top = h / 2; camera.bottom = -h / 2;
@@ -139,6 +159,7 @@ export function DigitalTwin() {
           const delta = Math.min((now - (previousTime || now)) / 1000, .1);
           previousTime = now;
           if (heroVisible()) {
+            motion = undefined;
             if (painted) renderer.clear();
             painted = false;
             canvas.hidden = true;
@@ -148,43 +169,47 @@ export function DigitalTwin() {
           if (dirty) measure();
           const scroll = window.scrollY;
           if (scroll !== previousScroll) { direction = scroll > previousScroll ? 1 : -1; lastScroll = now; previousScroll = scroll; }
-          const pose = resolvePose(anchors, scroll + h * .64, direction);
+          const first = anchors[0]?.top ?? 0;
+          const pose = resolvePose(anchors, scroll + Math.min(h * .55, Math.max(0, scroll - first) * .55), direction);
           renderer.setScissorTest(false);
           renderer.clear();
           painted = false;
-          if (!pose || pose.visibleFraction < .01) return;
-          const centerX = w / 2 + pose.x * (w / 2 - height * .38);
-          const floorY = h * .81;
-          const halfWidth = Math.max(height * .34, size.x * height / size.y / 2) + 12;
+          if (!pose) { motion = undefined; return; }
+          const target = w / 2 + pose.x * (w / 2 - height * .25);
+          const restingYaw = pose.x < 0 ? .35 : -.35;
+          motion = advanceMotion(motion ?? { x: target, phase: 0, weight: 0, yaw: restingYaw },
+            target, height, delta, restingYaw);
+          const centerX = motion.x;
+          const floorY = h * .84;
+          root.position.set(centerX - w / 2, h / 2 - floorY, 0);
+          root.rotation.y = motion.yaw;
+          shadow.position.set(root.position.x, root.position.y, -1);
+          shadow.scale.set(height * .56, height * .066, 1);
+          walk.time = motion.phase * walk.getClip().duration;
+          walk.setEffectiveWeight(motion.weight);
+          if (pose.clip !== "Walk" && performed !== pose.index && motion.weight < .08 && now - lastScroll > 140) {
+            performed = pose.index;
+            const clip = clips.get(pose.clip);
+            if (clip && pose.clip !== "Idle") {
+              gesture?.stop();
+              gesture = mixer.clipAction(clip).reset().setLoop(THREE.LoopOnce, 1).play();
+            }
+          }
+          const emphasis = gesture?.isRunning()
+            ? Math.min(1, gesture.time * 5, (gesture.getClip().duration - gesture.time) * 5) : 0;
+          gesture?.setEffectiveWeight(emphasis * (1 - motion.weight));
+          idleAction.setEffectiveWeight((1 - emphasis) * (1 - motion.weight));
+          mixer.update(delta);
+          const halfWidth = height * .45 + 8;
           const rect = { left: centerX - halfWidth, right: centerX + halfWidth, top: floorY - height - 12 + scroll, bottom: floorY + 12 + scroll };
           // Clip the miniature behind protected DOM surfaces instead of painting over them.
           // The actual hologram is never part of this renderer.
           const left = Math.max(0, Math.floor(rect.left));
           const right = Math.min(w, Math.ceil(rect.right));
-          const width = Math.floor((right - left) * pose.visibleFraction);
-          if (width <= 0) return;
-          const reveal = {
-            left: pose.x > 0 ? left : right - width,
-            right: pose.x > 0 ? left + width : right,
-            top: Math.max(scroll, rect.top),
-            bottom: Math.min(scroll + h, rect.bottom),
-          };
-          const regions = visibleRegions(reveal, blocked, 6);
+          const regions = visibleRegions({
+            left, right, top: Math.max(scroll, rect.top), bottom: Math.min(scroll + h, rect.bottom),
+          }, blocked, 6);
           if (!regions.length) return;
-          root.position.set(centerX - w / 2, h / 2 - floorY, 0);
-          root.rotation.y = THREE.MathUtils.lerp(root.rotation.y, pose.direction * (pose.x > 0 ? -.28 : .28), Math.min(1, delta * 8));
-          const clipName = now - lastScroll > 180 && pose.clip === "Walk" ? "Idle" : pose.clip;
-          const actualName = clips.has(clipName) ? clipName : "Idle";
-          if (activeName !== actualName) {
-            const clip = clips.get(actualName);
-            if (clip) {
-              const next = mixer.clipAction(clip);
-              if (active) active.fadeOut(.25);
-              next.reset().fadeIn(.25).play();
-              active = next; activeName = actualName;
-            }
-          }
-          mixer.update(delta);
           renderer.setScissorTest(true);
           for (const region of regions) {
             renderer.setScissor(region.left, h - (region.bottom - scroll), region.right - region.left, region.bottom - region.top);

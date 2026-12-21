@@ -2,7 +2,6 @@ export type ClipName = "Idle" | "Walk" | "Wave" | "Point" | "Think" | "Type" | "
 export type Transition = "card" | "portal" | "screen";
 export type Scene = { id: string; side: "left" | "right"; clip: ClipName; transition: Transition };
 export const scenes: readonly Scene[] = [
-  { id: "home", side: "right", clip: "Wave", transition: "portal" },
   { id: "about", side: "left", clip: "Point", transition: "card" },
   { id: "experience", side: "right", clip: "Think", transition: "card" },
   { id: "projects", side: "left", clip: "Point", transition: "screen" },
@@ -28,13 +27,34 @@ export function resolvePose(anchors: readonly Anchor[], readingLine: number, dir
   const end = anchors[index + 1]?.top ?? anchor.bottom;
   if (readingLine > end && index === anchors.length - 1) return null;
   const progress = clamp((readingLine - anchor.top) / Math.max(1, end - anchor.top));
-  const side = anchor.side === "left" ? -1 : 1;
-  const entering = ease(clamp(progress / .14));
-  const leaving = 1 - ease(clamp((progress - .78) / .22));
-  const visibleFraction = Math.min(entering, leaving);
-  const x = side * (.77 + .21 * (1 - visibleFraction));
-  const moving = progress < .14 || progress > .78;
-  return { index, progress, x, visibleFraction, clip: moving ? "Walk" : anchor.clip, direction };
+  const lane = (a: Anchor) => a.side === "left" ? -.95 : .95;
+  const current = lane(anchor);
+  const previous = anchors[index - 1];
+  const next = anchors[index + 1];
+  const entry = previous ? (lane(previous) + current) / 2 : -1.45;
+  const exit = next ? (lane(next) + current) / 2 : current;
+  // Each side of the boundary shares a midpoint and a zero endpoint velocity.
+  const x = progress < .32 ? entry + (current - entry) * ease(progress / .32)
+    : current + (exit - current) * ease(clamp((progress - .55) / .45));
+  const moving = progress < .32 || (!!next && progress > .55);
+  return { index, progress, x, visibleFraction: 1, clip: moving ? "Walk" : anchor.clip, direction };
+}
+
+export type MotionState = { x: number; phase: number; weight: number; yaw: number };
+export function advanceMotion(last: MotionState, target: number, height: number, dt: number,
+  restingYaw: number): MotionState {
+  const seconds = clamp(dt, 0, .1);
+  const gap = target - last.x;
+  const step = Math.abs(gap) < .05 ? gap : gap * (1 - Math.exp(-10 * seconds));
+  const speed = Math.abs(step) / (height * Math.max(.001, seconds));
+  const weight = last.weight + (clamp(speed * 5) - last.weight) * (1 - Math.exp(-15 * seconds));
+  const facing = speed > .025 ? Math.sign(step) * 1.37 : restingYaw;
+  return {
+    x: last.x + step,
+    phase: (last.phase + Math.abs(step) / (height * (1.12 / 1.83))) % 1,
+    weight,
+    yaw: last.yaw + (facing - last.yaw) * (1 - Math.exp(-11 * seconds)),
+  };
 }
 
 export function overlaps(a: Rect, b: Rect): boolean {

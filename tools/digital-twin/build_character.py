@@ -122,21 +122,23 @@ def rings(name,levels,mat,b,n=24,face_head=False):
                 u=(x/.115*50+61)/120
                 # Wrap to the feathered neutral edges at the temples/back.
                 if cos(t)<.28: u=0.015 if x<0 else .985
-                uv.data[li].uv=(max(.01,min(.99,u)),max(.01,min(.99,(z-1.465)/.36)))
+                uv.data[li].uv=(max(.01,min(.99,u)),max(.01,min(.99,(z-1.442)/.353)))
     return ob
 # Hoodie tailored silhouette with hem, real sleeve volumes, collar and front pocket.
 rings("Hoodie torso",[(.89,.203,.121,0),(.93,.197,.120,0),(.95,.188,.111,0),(1.04,.164,.10,0),(1.18,.185,.105,0),(1.30,.213,.106,0),(1.37,.208,.088,0),(1.405,.064,.058,0)],navy,"Spine")
-rings("Ribbed hem",[(.887,.204,.122,0),(.925,.199,.122,0)],rib,"Pelvis")
+rings("Ribbed hem",[(.868,.208,.118,0),(.88,.21,.12,0),(.935,.201,.115,0)],rib,"Pelvis")
 oval("Folded hood",(0,.063,1.371),(.112,.086,.103),navy,"Spine")
 oval("Neck",(0,0,1.421),(.062,.055,.083),skin,"Head")
 oval("Kangaroo pocket",(0,-.100,1.038),(.125,.019,.063),rib,"Spine")
 for s,sgn in [("L",1),("R",-1)]:
     a=(sgn*.205,0,1.34); elbow=(sgn*.30,0,1.09); wrist=(sgn*.33,-.015,.87)
-    limb("Continuous tailored sleeve "+s, [((sgn*.145,0,1.336),.050,0),(a,.078,0),((sgn*.23,0,1.29),.078,0),((sgn*.283,0,1.14),.066,.1),(elbow,.062,.5),((sgn*.309,-.005,1.04),.061,.9),((sgn*.326,-.012,.92),.049,1),(wrist,.046,1)],navy,"UpperArm."+s,"Forearm."+s)
+    limb("Continuous tailored sleeve "+s, [((sgn*.149,0,1.346),.044,0),((sgn*.185,0,1.347),.064,0),(a,.073,0),((sgn*.23,0,1.29),.078,0),((sgn*.283,0,1.14),.066,.1),(elbow,.062,.5),((sgn*.309,-.005,1.04),.061,.9),((sgn*.326,-.012,.92),.049,1),(wrist,.046,1)],navy,"UpperArm."+s,"Forearm."+s)
     tube("Cuff "+s,(sgn*.326,-.012,.91),wrist,.051,.045,rib,"Forearm."+s)
-    oval("Hand "+s,(sgn*.334,-.021,.82),(.046,.031,.069),skin,"Hand."+s)
+    oval("Hand "+s,(sgn*.334,-.021,.838),(.038,.027,.044),skin,"Hand."+s)
+    for digit in range(4):
+        oval("Finger",(sgn*(.308+.017*digit),-.026,.79+.006*abs(digit-1)),(.010,.016,.037-.003*abs(digit-1)),skin,"Hand."+s,rot=(-.13,0,0),seg=10,rings=6)
     oval("Thumb "+s,(sgn*.302,-.043,.846),(.018,.020,.035),skin,"Hand."+s)
-    tube("Drawstring "+s,(sgn*.045,-.080,1.355),(sgn*.052,-.108,1.22),.007,.007,seam,"Spine",8)
+    tube("Drawstring "+s,(sgn*.045,-.097,1.355),(sgn*.052,-.119,1.22),.007,.007,seam,"Spine",8)
     tube("Pocket trim "+s,(sgn*.10,-.112,1.08),(sgn*.125,-.112,1.028),.005,.005,seam,"Spine",8)
     hip=(sgn*.105,0,.91); knee=(sgn*.12,0,.50); ankle=(sgn*.12,0,.13)
     limb("Continuous tapered trousers "+s,[((sgn*.09,0,.965),.092,0),(hip,.097,0),((sgn*.11,0,.77),.090,0),((sgn*.118,0,.56),.075,.12),(knee,.073,.5),((sgn*.12,0,.44),.070,.9),((sgn*.12,0,.23),.058,1),(ankle,.052,1)],pants,"Thigh."+s,"Shin."+s)
@@ -151,12 +153,13 @@ rings("Sculpted head",[(1.465,.030,.042,-.004),(1.49,.066,.073,-.003),(1.515,.08
 for s in [-1,1]:
     oval("Ear",(s*.111,.002,1.60),(.027,.025,.052),skin,"Head",rot=(0,s*.1,0))
     oval("Ear inset",(s*.124,-.019,1.60),(.010,.008,.027),skin,"Head")
-oval("Hair base",(0,.018,1.738),(.119,.103,.076),hair,"Head",seg=24,rings=12)
-for i in range(7):
-    x=-.082+i*.026
-    oval("Swept quiff "+str(i),(x,-.039+i*.004,1.762+(.023*(1-abs(x)/.10))),(.038,.082,.045),hair2 if i%3==0 else hair,"Head",rot=(.28,-.37,-.30),seg=12,rings=8)
+oval("Hair base",(0,.018,1.738),(.121,.113,.081),hair,"Head",seg=24,rings=12)
+oval("Occipital taper",(0,.067,1.666),(.108,.059,.128),hair,"Head",seg=24,rings=14)
+for i in range(15):
+    x=-.091+i*.013
+    oval("Swept quiff "+str(i),(x,-.039+i*.004,1.768+.024*(1-abs(x-.018)/.12)+.004*sin(i*5)),(.022,.079,.037+.006*cos(i)),hair2 if i%3==0 else hair,"Head",rot=(.29,-.64+.13*sin(i),-.36),seg=12,rings=8)
 for s in [-1,1]:
-    oval("Tapered sideburn",(s*.102,.027,1.685),(.025,.071,.055),hair,"Head",rot=(0,s*.16,0))
+    oval("Tapered sideburn",(s*.098,.037,1.682),(.021,.068,.060),hair,"Head",rot=(0,s*.16,0))
 # Merge mesh pieces by material into one skinned object to keep draw calls low.
 bpy.ops.object.select_all(action="DESELECT")
 for p in parts: p.select_set(True)
@@ -178,18 +181,35 @@ def clip(name,frames):
     for frame,rot,bob in frames: pose(frame,rot,bob)
     rig.animation_data.action=None
     track=rig.animation_data.nla_tracks.new(); track.name=name; track.strips.new(name,1,act); track.mute=True
-def walk(t):
-    k=sin(t); a={}
-    for s,v in [("L",k),("R",-k)]:
-        a["Thigh."+s]=(.37*v,0,0); a["Shin."+s]=(-.55*max(0,-v),0,0); a["Foot."+s]=(.12*v,0,0); a["UpperArm."+s]=(-.28*v,0,0); a["Forearm."+s]=(-.10-.12*max(0,v),0,0)
-    a["Spine"]=(.025,0,.045*k); return a
-clip("Idle",[(1,{},0),(25,{"Spine":(-.025,0,0),"Head":(.025,0,.035)},.005),(49,{},0)])
-clip("Walk",[(1+i*6,walk(i*pi/4),.012*abs(sin(i*pi/4))) for i in range(9)])
+def walk(frame):
+    # Local forward is -Y. A planted foot travels backward by the root
+    # displacement. Solve hip and knee angles for each ankle in the sagittal plane.
+    t=frame/24
+    bob=-.014-.046*cos(2*pi*t)**2
+    rot={"Spine":(.045,.022*sin(2*pi*t),-.067*cos(2*pi*t)),
+         "Head":(-.034,-.016*sin(2*pi*t),.051*cos(2*pi*t))}
+    for side,offset in [("L",0),("R",.5)]:
+        phase=(t+offset)%1
+        swing=max(0,2*phase-1)
+        # Cubic swing with matching velocity at toe-off and heel strike.
+        y=1.12*(phase-.25-swing*swing*(3-2*swing))
+        z=.78+bob-.105*sin(pi*swing)**2
+        knee=math.acos(max(-1,min(1,(z*z+y*y-.41**2-.37**2)/(2*.41*.37))))
+        hip=math.atan2(y,z)-math.atan2(.37*sin(knee),.41+.37*cos(knee))
+        rot["Thigh."+side]=(hip,0,0)
+        rot["Shin."+side]=(knee,0,0)
+        rot["Foot."+side]=(-hip-knee+.18*sin(2*pi*swing),0,0)
+        rot["UpperArm."+side]=(.28*cos(2*pi*phase-.16),0,0)
+        rot["Forearm."+side]=(-.19+.09*cos(2*pi*phase-.53),0,0)
+    return frame+1,rot,bob
+clip("Idle",[(1,{},0),(38,{"Spine":(-.023,0,0),"Head":(.016,0,.06)},0),
+             (68,{"Spine":(-.006,0,.018),"Head":(.024,0,-.035)},0),(97,{},0)])
+clip("Walk",[walk(i) for i in range(25)])
 def gesture(name,base,mid=None):
     clip(name,[(1,{},0),(12,base,0),(24,mid or base,.004),(36,base,0),(48,{},0)])
-gesture("Wave",{"UpperArm.R":(-.20,-1.14,0),"Forearm.R":(-.45,-.48,0),"Head":(0,0,-.08)},{"UpperArm.R":(-.20,-1.14,0),"Forearm.R":(-.2,-.70,.25),"Head":(0,0,-.05)})
-gesture("Point",{"UpperArm.L":(-.55,.70,0),"Forearm.L":(-.55,.1,0),"Head":(0,0,.25)})
-gesture("Think",{"UpperArm.R":(-.52,-.40,0),"Forearm.R":(-1.72,0,0),"Head":(.10,0,-.13)})
+gesture("Wave",{"UpperArm.R":(-.20,1.13,0),"Forearm.R":(-.45,1.18,0),"Head":(0,0,-.08)},{"UpperArm.R":(-.20,1.13,0),"Forearm.R":(-.2,1.4,.25),"Head":(0,0,-.05)})
+gesture("Point",{"UpperArm.L":(-.55,-.84,0),"Forearm.L":(-.55,.1,0),"Head":(0,0,.25)})
+gesture("Think",{"UpperArm.R":(-.52,.49,0),"Forearm.R":(-1.72,0,0),"Head":(.10,0,-.13)})
 gesture("Type",{"UpperArm.L":(-.45,.12,0),"UpperArm.R":(-.45,-.12,0),"Forearm.L":(-1,0,0),"Forearm.R":(-1,0,0),"Head":(.18,0,0)},{"UpperArm.L":(-.45,.12,0),"UpperArm.R":(-.45,-.12,0),"Forearm.L":(-1.1,0,0),"Forearm.R":(-.85,0,0),"Head":(.18,0,0)})
 gesture("Read",{"UpperArm.L":(-.42,.12,0),"UpperArm.R":(-.42,-.12,0),"Forearm.L":(-1.2,0,0),"Forearm.R":(-1.2,0,0),"Head":(.20,0,0)})
 # Export all NLA tracks and no unrelated scene objects.

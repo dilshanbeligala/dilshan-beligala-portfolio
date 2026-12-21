@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolvePose, isSafe, scenes } from "../../src/lib/digital-twin/choreography.ts";
+import { resolvePose, isSafe, scenes, advanceMotion } from "../../src/lib/digital-twin/choreography.ts";
 
 const anchors = [
   { ...scenes[0], top: 100, bottom: 500 },
@@ -14,9 +14,9 @@ test("direct anchors and reverse scrolling determine identical position", () => 
   assert.equal(forward.progress, reverse.progress);
   assert.equal(reverse.direction, -1);
 });
-test("entry and exit clip to zero at the section boundary", () => {
-  assert.equal(resolvePose(anchors, 100, 1).visibleFraction, 0);
-  assert.equal(resolvePose(anchors, 500, 1).visibleFraction, 0);
+test("continuous travel across a section boundary", () => {
+  assert.ok(resolvePose(anchors, 100, 1).x < -1);
+  assert.ok(Math.abs(resolvePose(anchors, 499.99, 1).x - resolvePose(anchors, 500, 1).x) < .0001);
   assert.ok(resolvePose(anchors, 300, 1).visibleFraction > .99);
 });
 test("outside the journey and missing sections resolve safely", () => {
@@ -39,4 +39,22 @@ test("card clipping preserves only unobstructed regions", async () => {
   assert.ok(regions.every(r => obstacles.every(o => !overlaps(r,o))));
   assert.deepEqual(visibleRegions(figure, [figure]), []);
   assert.ok(visibleRegions(figure, obstacles, 2).length <= 2);
+});
+
+test("stride phase follows travel, remains still at rest and reverses facing", () => {
+  const initial = { x: 0, phase: 0, weight: 0, yaw: 0 };
+  const step = advanceMotion(initial, 90, 183, .06, 0);
+  assert.ok(Math.abs(step.phase - step.x / 112) < 1e-6);
+  assert.ok(step.yaw > 0);
+  assert.equal(advanceMotion(step, step.x, 183, .06, 0).phase, step.phase);
+  assert.ok(advanceMotion(step, 0, 183, .1, 0).yaw < 0);
+});
+test("frame rate does not change stride or path", () => {
+  function run(fps) {
+    let state = { x: 0, phase: 0, weight: 0, yaw: 0 };
+    for (let i = 0; i < fps / 2; i++) state = advanceMotion(state, 800, 190, 1 / fps, 0);
+    return state;
+  }
+  assert.ok(Math.abs(run(30).phase - run(120).phase) < 1e-6);
+  assert.ok(!scenes.some(scene => scene.id === "home"));
 });

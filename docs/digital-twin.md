@@ -23,3 +23,7 @@ The homepage uses a single separate canvas, section-based scroll poses, rectangu
 This is a personalized prototype for review, not a final artist-grade facial reconstruction. A single frontal photo does not establish a side or rear likeness. The remaining 27 clips, facial/finger controls, prop meshes, exact foot contacts, authored stairs/portals and dedicated scene transitions are not complete. Current clip gestures and masking are approximations. Do not enable in production until the owner approves the appearance and the preview has been tested on desktop and mobile, including reverse scrolling, keyboard navigation, article expansion, reduced motion and performance alongside the existing hologram.
 
 Run `node --test tools/digital-twin/*.test.mjs` with Node 24 to check the asset and pure choreography logic. The normal repository CI should also pass.
+
+## Scroll and gait revision
+
+Native scrolling controls a continuous route through measured section anchors after the hero. The model travels between the two margins with a damped response. Walk is sampled by horizontal distance (1.12 model units per stride) and blended with idle and one-shot gestures. The Blender walk cycle uses two-link leg geometry to hold ankle height during stance. A soft sprite provides the contact shadow. Fast jumps, turns, and partial blends can still cause foot slip. The silhouette can disappear behind dense content. Review on real screens before release.
