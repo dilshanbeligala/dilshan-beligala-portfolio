@@ -15,6 +15,18 @@ export interface BlogPost {
 
 export const blogPosts: readonly BlogPost[] = [
   {
+    id: "flutter-code-obfuscation",
+    title: "Flutter Code Obfuscation Explained: A Complete Guide to Protecting Production Mobile Applications",
+    summary: "Understand Dart AOT compilation, code obfuscation, Android R8, debug symbol management, Firebase Crashlytics, CI/CD automation and layered mobile application security.",
+    href: "https://dilshanbeligala.medium.com/flutter-code-obfuscation-explained-a-complete-guide-to-protecting-production-mobile-applications-fb079b39a7be",
+    category: "Mobile Security",
+    publishedAt: "2026-12-21",
+    publishedLabel: "December 21, 2026",
+    readingMinutes: 16,
+    platform: "Medium",
+    cover: { src: "/images/blogs/flutter-code-obfuscation.webp", alt: "Flutter code obfuscation guide comparing original and obfuscated Dart identifiers, AOT compilation and debug symbols." },
+  },
+  {
     id: "amazon-s3-buckets-explained",
     title: "Amazon S3 Buckets Explained: A Complete Guide for Software Engineers",
     summary: "Learn how Amazon S3 object storage works, from buckets, storage classes and IAM policies to presigned URLs, encryption, lifecycle management, cost optimization and production file upload architecture using Flutter, React, Node.js and ASP.NET Core.",
