@@ -25,21 +25,17 @@ export function chapterAt(progress: number, narrow = false) {
   const p = clamp(progress);
   const ramp = (start: number, end: number) => smooth((p - start) / (end - start));
   const approach = ramp(0, .20);
-  const track = ramp(.2, .48);
-  const wide = ramp(.49, .62);
-  const walk = clamp((p - .62) / .25);
-  const exit = ramp(.88, .96);
-  const rise = [1/6, .5, 5/6].reduce((n, t) => n + smooth((walk - t + .06) / .12), 0);
+  const track = ramp(.2, .78);
+  const exit = ramp(.75, .91);
   const side = narrow ? .5 : .735;
   const large = narrow ? .50 : .66;
   return {
     approach,
-    x: .11 + .39 * approach - .375 * wide + .75 * walk + (side - .875) * exit,
-    floor: .875 - .065 * rise * (1 - exit),
-    height: large + ((narrow ? .22 : .285) - large) * (wide - exit),
+    x: .11 + .39 * approach + (side - .5) * exit,
+    floor: .875,
+    height: large,
     intro: 1 - ramp(.07,.14),
-    words: ramp(.14,.21) * (1 - ramp(.46,.54)),
-    steps: ramp(.54,.62) * (1 - ramp(.87,.93)),
+    words: ramp(.14,.21) * (1 - ramp(.76,.86)),
     outro: ramp(.92,.98),
     track,
   };
@@ -49,7 +45,7 @@ export function figureScale(pose: ReturnType<typeof chapterAt> & {frame: number}
   const [,,,,top,sole] = frames[pose.frame];
   // Reserve clearance for the longest stride even on tall, narrow phones.
   const edge = Math.min(pose.x, 1 - pose.x);
-  return Math.min(pose.height * height, width * (width < 700 ? .99 : .78), width * Math.min(edge / .4, 1 - .69 * pose.steps)) / (sole - top);
+  return Math.min(pose.height * height, width * (width < 700 ? .99 : .78), width * (edge / .4)) / (sole - top);
 }
 
 export function startMotion(progress: number) {

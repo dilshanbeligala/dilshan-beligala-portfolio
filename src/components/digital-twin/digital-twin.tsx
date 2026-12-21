@@ -71,7 +71,7 @@ export function DigitalTwin() {
       previousTime = now;
       if (!motion.resting) raf = requestAnimationFrame(draw);
       const pose = { ...chapterAt(motion.progress, w < 700), ...characterAt(motion) };
-      for (const key of ["intro", "outro", "words", "steps"] as const) {
+      for (const key of ["intro", "outro", "words"] as const) {
         panel.style.setProperty("--" + key, String(pose[key]));
       }
       strip.style.transform = `translate3d(${-2*w*pose.track}px,0,0)`;
@@ -153,7 +153,6 @@ export function DigitalTwin() {
       <a className="twin-skip" href="#about">Skip to About ↓</a>
       <div className="twin-copy twin-intro">I’m Dilshan.<small>AI-assisted full-stack engineer</small></div>
       <div className="twin-strip"><span>Flutter</span><span>React</span><span>Next.js</span></div>
-      <div className="twin-stairs">{["Mobile", "Web", "Backend", "AI"].map(label => <span key={label}>{label}</span>)}</div>
       <div className="twin-copy twin-outro">Let’s talk.</div>
       <canvas aria-hidden="true" width="1" height="1" />
     </div>

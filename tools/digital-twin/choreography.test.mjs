@@ -6,11 +6,15 @@ test("scroll reverses deterministically across all poses", () => {
   const journey = Array.from({ length: 1001 }, (_, i) => chapterAt(i / 1000));
   journey.reverse().forEach((pose,i) => assert.deepEqual(pose, chapterAt((1000-i)/1000)));
 });
-test("each stair landing lines up with its CSS platform", () => {
-  for (let i=0; i<4; i++) {
-    const pose=chapterAt(.62+.25*i/3);
-    assert.ok(Math.abs(pose.x-(.125+.25*i)) < .00001);
-    assert.ok(Math.abs(pose.floor-(.875-.065*i)) < .00001);
+test("walk leads directly to the greeting on level ground", () => {
+  for (const mobile of [true, false]) {
+    let x = 0;
+    for (let i=0; i<=1000; i++) {
+      const pose = chapterAt(i/1000, mobile);
+      assert.equal(pose.floor, .875);
+      assert.ok(pose.x >= x);
+      x = pose.x;
+    }
   }
 });
 test("pose bounds stay inside desktop and mobile panels", () => {
