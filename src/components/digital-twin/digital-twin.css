@@ -23,3 +23,90 @@
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .digital-twin-control, .digital-twin-canvas { display: none; }
 }
+
+.twin-chapter {
+  position: relative;
+  height: 380dvh;
+  overflow: clip;
+  background: #051525;
+  color: #f1f9ff;
+}
+.twin-panel {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 65%, #103750, transparent 62%);
+}
+.twin-panel::after {
+  content: "";
+  position: absolute;
+  inset: 84% 0 auto;
+  height: 1px;
+  background: #78dffb55;
+}
+.twin-skip {
+  position: absolute;
+  top: 15%;
+  right: 5%;
+  color: #9ceaff;
+  padding: .75rem;
+  z-index: 1;
+}
+.twin-intro {
+  position: absolute;
+  left: 7%;
+  top: 46%;
+  font-size: min(7.2vw, 12vh);
+  font-weight: 650;
+  letter-spacing: -.06em;
+  line-height: 1;
+  opacity: var(--intro, 1);
+}
+.twin-intro small {
+  display: block;
+  margin-top: 1rem;
+  font-size: clamp(.9rem,1.6vw,1.6rem);
+  letter-spacing: 0;
+  color: #8eddff;
+}
+.twin-strip {
+  position: absolute;
+  display: flex;
+  width: max-content;
+  top: 42%;
+  font-size: min(23vw, 24vh);
+  line-height: 1;
+  letter-spacing: -.075em;
+  font-weight: 700;
+  color: #79dafe88;
+  opacity: var(--words, 0);
+}
+.twin-strip span { width: 100vw; text-align: center; }
+.twin-stairs {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  opacity: var(--steps, 0);
+  pointer-events: none;
+}
+.twin-stairs span {
+  flex: 1;
+  height: 16%;
+  background: #0a2438;
+  border-top: 2px solid #51daff;
+  padding: 2.5vh 0 0;
+  text-align: center;
+  font-size: clamp(.8rem,2.2vw,2rem);
+}
+.twin-stairs span:nth-child(2) { height: 22.5%; background: #0c3049; }
+.twin-stairs span:nth-child(3) { height: 29%; background: #103c57; }
+.twin-stairs span:nth-child(4) { height: 35.5%; background: #12516b; }
+@media (max-width: 700px) {
+  .twin-intro { top: 23%; font-size: 11vw; }
+  .twin-strip { top: 36%; }
+}
+.twin-chapter[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .twin-chapter { display: none; }
+}

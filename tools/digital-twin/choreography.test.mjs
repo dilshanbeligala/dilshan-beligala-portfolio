@@ -58,3 +58,14 @@ test("frame rate does not change stride or path", () => {
   assert.ok(Math.abs(run(30).phase - run(120).phase) < 1e-6);
   assert.ok(!scenes.some(scene => scene.id === "home"));
 });
+
+test("chapter lands on all four platforms and retraces the same route", async () => {
+  const { chapterAt } = await import("../../src/lib/digital-twin/choreography.ts");
+  for (let i = 0; i < 4; i++) {
+    const p = .62 + .32 * i / 3;
+    assert.ok(Math.abs(chapterAt(p).floor - (.84 - i * .065)) < .0001);
+    assert.ok(Math.abs(chapterAt(p).x - (.125 + .25 * i)) < .0001);
+  }
+  const positions = Array.from({length:101}, (_,i) => chapterAt(i/100));
+  assert.deepEqual(positions.reverse(), Array.from({length:101}, (_,i) => chapterAt((100-i)/100)));
+});

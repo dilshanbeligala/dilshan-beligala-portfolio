@@ -92,3 +92,27 @@ export function visibleRegions(area: Rect, protectedRects: readonly Rect[], limi
   }
   return regions;
 }
+
+// One reversible timeline drives the backdrop, platform heights and figure.
+export function chapterAt(progress: number) {
+  const p = clamp(progress);
+  const ramp = (from: number, to: number) => ease(clamp((p - from) / (to - from)));
+  const approach = ramp(0, .18);
+  const wide = ramp(.44, .62);
+  const travel = clamp((p - .62) / .32);
+  const finish = ramp(.94, 1);
+  const crossings = [.166667, .5, .833333];
+  const rise = crossings.reduce((n, crossing) =>
+    n + ease(clamp((travel - crossing + .05) / .1)), 0);
+  return {
+    x: .72 - .22 * approach - .375 * wide + .75 * travel,
+    floor: .84 - .065 * rise,
+    height: .55 - .28 * wide,
+    intro: 1 - ramp(.04, .16),
+    words: ramp(.10, .18) * (1 - ramp(.43, .53)),
+    track: clamp((p - .18) / .25),
+    steps: wide,
+    exit: finish,
+    facing: -.24 + 1.43 * ramp(.03,.15) - 1.43 * ramp(.41,.48),
+  };
+}

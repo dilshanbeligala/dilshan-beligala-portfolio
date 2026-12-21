@@ -27,3 +27,5 @@ Run `node --test tools/digital-twin/*.test.mjs` with Node 24 to check the asset 
 ## Scroll and gait revision
 
 Native scrolling controls a continuous route through measured section anchors after the hero. The model travels between the two margins with a damped response. Walk is sampled by horizontal distance (1.12 model units per stride) and blended with idle and one-shot gestures. The Blender walk cycle uses two-link leg geometry to hold ankle height during stance. A soft sprite provides the contact shadow. Fast jumps, turns, and partial blends can still cause foot slip. The silhouette can disappear behind dense content. Review on real screens before release.
+
+The preview adds a dedicated, skippable 380dvh chapter after the hero. Its entrance, horizontal technology names and four ascending platforms are driven by a single normalized scroll position. No wheel or touch events are intercepted. Platform elevation is interpolated at the root, so individual shoe contacts on stairs still need refinement. A visitor can bypass this chapter via Skip to About. Pause, reduced motion and initialization failure collapse the chapter.

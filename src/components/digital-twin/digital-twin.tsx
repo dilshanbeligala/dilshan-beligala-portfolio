@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scenes, advanceMotion, type MotionState, resolvePose, visibleRegions, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
+import { scenes, chapterAt, advanceMotion, type MotionState, resolvePose, visibleRegions, type Anchor, type Rect } from "@/lib/digital-twin/choreography";
 import "./digital-twin.css";
 
 const preferenceKey = "digital-twin-enabled";
@@ -10,12 +10,17 @@ const assetUrl = "/models/dilshan-character.glb";
 
 /** This component is mounted only once an approved GLB exists and the release flag is enabled. */
 export function DigitalTwin() {
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const surface = canvasRef.current;
     const button = controlRef.current;
-    if (!surface || !button) return;
+    const stageElement = stageRef.current;
+    if (!surface || !button || !stageElement) return;
+    const stage = stageElement;
+    const panel = stage.querySelector<HTMLElement>(".twin-panel")!;
+    const strip = panel.querySelector<HTMLElement>(".twin-strip")!;
     const canvas = surface;
     const control = button;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,6 +40,7 @@ export function DigitalTwin() {
     function stop() { started = false; generation++; dispose?.(); dispose = undefined; canvas!.hidden = true; }
     function refreshControl() {
       control!.hidden = failed || reduced.matches || forced.matches || saveData;
+      stage.hidden = control.hidden || !enabled;
       control!.setAttribute("aria-pressed", String(enabled));
       control!.textContent = enabled ? "Pause 3D character" : "Enable 3D character";
     }
@@ -127,6 +133,7 @@ export function DigitalTwin() {
         let anchors: Anchor[] = [];
         let blocked: Rect[] = [];
         let w = 1, h = 1, height = 120;
+        let stageTop = 0, duration = 1, travel = 0;
         let painted = false;
         let dirty = true, direction: 1 | -1 = 1;
         let previousScroll = window.scrollY, lastScroll = -Infinity, previousTime = 0;
@@ -134,7 +141,9 @@ export function DigitalTwin() {
         function measure() {
           w = document.documentElement.clientWidth; h = window.innerHeight;
           height = Math.min(w < 768 ? 92 : 190, h * .26);
-          motion = undefined;
+          stageTop = stage.getBoundingClientRect().top + window.scrollY;
+          duration = Math.max(1, stage.offsetHeight - h);
+          travel = Math.max(0, strip.scrollWidth - w);
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1 : 1.5));
           renderer.setSize(w, h, false);
           camera.left = -w / 2; camera.right = w / 2; camera.top = h / 2; camera.bottom = -h / 2;
@@ -159,6 +168,10 @@ export function DigitalTwin() {
           const delta = Math.min((now - (previousTime || now)) / 1000, .1);
           previousTime = now;
           if (heroVisible()) {
+            panel.style.transform = "";
+            panel.style.setProperty("--intro", "1");
+            panel.style.setProperty("--words", "0");
+            panel.style.setProperty("--steps", "0");
             motion = undefined;
             if (painted) renderer.clear();
             painted = false;
@@ -169,18 +182,39 @@ export function DigitalTwin() {
           if (dirty) measure();
           const scroll = window.scrollY;
           if (scroll !== previousScroll) { direction = scroll > previousScroll ? 1 : -1; lastScroll = now; previousScroll = scroll; }
+          const elapsed = scroll - stageTop;
+          const inChapter = elapsed >= 0 && elapsed <= duration + h;
+          const chapter = chapterAt(elapsed / duration);
+          const release = Math.max(0, elapsed - duration);
+          if (elapsed < 0) panel.style.transform = "";
+          if (inChapter) {
+            panel.style.transform = `translate3d(0,${Math.min(duration, elapsed)}px,0)`;
+            panel.style.setProperty("--intro", String(chapter.intro));
+            panel.style.setProperty("--words", String(chapter.words));
+            panel.style.setProperty("--steps", String(chapter.steps));
+            strip.style.transform = `translate3d(${-travel * chapter.track}px,0,0)`;
+          }
           const first = anchors[0]?.top ?? 0;
-          const pose = resolvePose(anchors, scroll + Math.min(h * .55, Math.max(0, scroll - first) * .55), direction);
+          const pose = inChapter ? {
+            x: chapter.x * 2 - 1, index: -2, clip: chapter.intro > .8 ? "Wave" : "Walk",
+          } : resolvePose(anchors, scroll + Math.min(h * .55, Math.max(0, scroll - first) * .55), direction);
           renderer.setScissorTest(false);
           renderer.clear();
           painted = false;
-          if (!pose) { motion = undefined; return; }
-          const target = w / 2 + pose.x * (w / 2 - height * .25);
-          const restingYaw = pose.x < 0 ? .35 : -.35;
+          if (!pose || (inChapter && release > h * chapter.floor + 20)) { motion = undefined; return; }
+          height = inChapter ? Math.min(h * chapter.height, w * (w < 700 ? .72 : .45)) : Math.min(w < 768 ? 92 : 190, h * .26);
+          root.scale.setScalar(height / size.y);
+          const target = inChapter ? w * chapter.x : w / 2 + pose.x * (w / 2 - height * .25);
+          const restingYaw = inChapter ? chapter.facing : pose.x < 0 ? .35 : -.35;
           motion = advanceMotion(motion ?? { x: target, phase: 0, weight: 0, yaw: restingYaw },
             target, height, delta, restingYaw);
-          const centerX = motion.x;
-          const floorY = h * .84;
+          if (inChapter && chapter.words > .01) {
+            motion.phase = (chapter.track * 4) % 1;
+            motion.weight = Math.sin(Math.PI * chapter.track) ** .45;
+            motion.yaw = THREE.MathUtils.damp(motion.yaw, chapter.facing * direction, 24, delta);
+          }
+          const centerX = inChapter ? target : motion.x;
+          const floorY = inChapter ? h * chapter.floor - release : h * .84;
           root.position.set(centerX - w / 2, h / 2 - floorY, 0);
           root.rotation.y = motion.yaw;
           shadow.position.set(root.position.x, root.position.y, -1);
@@ -200,6 +234,7 @@ export function DigitalTwin() {
           gesture?.setEffectiveWeight(emphasis * (1 - motion.weight));
           idleAction.setEffectiveWeight((1 - emphasis) * (1 - motion.weight));
           mixer.update(delta);
+          if (inChapter && release > h * chapter.floor) return;
           const halfWidth = height * .45 + 8;
           const rect = { left: centerX - halfWidth, right: centerX + halfWidth, top: floorY - height - 12 + scroll, bottom: floorY + 12 + scroll };
           // Clip the miniature behind protected DOM surfaces instead of painting over them.
@@ -208,7 +243,7 @@ export function DigitalTwin() {
           const right = Math.min(w, Math.ceil(rect.right));
           const regions = visibleRegions({
             left, right, top: Math.max(scroll, rect.top), bottom: Math.min(scroll + h, rect.bottom),
-          }, blocked, 6);
+          }, inChapter ? [] : blocked, 6);
           if (!regions.length) return;
           renderer.setScissorTest(true);
           for (const region of regions) {
@@ -252,6 +287,16 @@ export function DigitalTwin() {
   }, []);
   return <>
     <button ref={controlRef} type="button" className="digital-twin-control" aria-pressed="true" hidden>Pause 3D character</button>
+    <div ref={stageRef} className="twin-chapter" hidden>
+      <div className="twin-panel">
+        <a className="twin-skip" href="#about">Skip to About ↓</a>
+        <div className="twin-intro">I’m Dilshan.<small>AI-assisted full-stack engineer</small></div>
+        <div className="twin-strip" aria-hidden="true"><span>Flutter</span><span>React</span><span>Next.js</span></div>
+        <div className="twin-stairs">
+          {["Mobile", "Web", "Backend", "AI"].map(label => <span key={label}>{label}</span>)}
+        </div>
+      </div>
+    </div>
     <canvas ref={canvasRef} className="digital-twin-canvas" aria-hidden="true" hidden />
   </>;
 }
