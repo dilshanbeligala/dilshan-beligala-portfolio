@@ -1,25 +1,32 @@
-.digital-twin-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 20;
+.twin-chapter { height: 310svh; position: relative; background: #fff; color: #0a203a; }
+.twin-chapter[hidden] { display: none; }
+.twin-panel {
+  position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate;
+  --intro: 1; --outro: 0; --words: 0;
 }
-.digital-twin-control {
-  position: relative;
-  margin: 0.5rem auto;
-  display: block;
-  font: inherit;
-  font-size: 0.82rem;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.35rem;
+.twin-panel canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+.twin-skip {
+  position: absolute; right: 6%; bottom: 3%; padding: .65rem;
+  font-size: .9rem; color: #0a203a; z-index: 2; text-decoration: underline; text-underline-offset: .28em;
+  background: #fff; border-radius: .3rem;
 }
-.digital-twin-control:focus-visible { outline: 2px solid #22d3ee; outline-offset: 4px; }
-.digital-twin-control[hidden], .digital-twin-canvas[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .digital-twin-control, .digital-twin-canvas { display: none; }
+.twin-panel::before {
+  content: ""; position: absolute; inset: 87.5% 0 auto; height: 1px; background: #bccbd6;
 }
+.twin-copy { position: absolute; top: 50%; left: 7%; line-height: 1.06; font-size: min(8vw,13svh); letter-spacing: -.07em; font-weight: 600; }
+.twin-intro { opacity: var(--intro); }
+.twin-outro { opacity: var(--outro); }
+.twin-copy small { display: block; margin-top: 1rem; font-size: clamp(1rem,1.8vw,2rem); letter-spacing: -.02em; font-weight: 400; color: #365368; }
+.twin-strip { position: absolute; display: flex; width: 300%; top: 39%; opacity: var(--words); font-size: min(24vw,27svh); line-height: 1; letter-spacing: -.075em; font-weight: 650; color: #174579; }
+.twin-strip span { flex: 1; text-align: center; }
+@media (max-width:699px) {
+  .twin-copy { top: 19%; left: 0; width: 100%; text-align: center; font-size: min(12vw,9svh); }
+  .twin-copy small { margin-top: .45rem; font-size: min(4vw,3.3svh); }
+  .twin-skip { bottom: 1%; font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (max-height: 410px), print {
+  .twin-chapter { display: none; }
+}
+
+@media (min-width:700px) { .twin-intro { left: 39%; top: 35%; } }
+.twin-panel canvas[hidden] { display: none; }

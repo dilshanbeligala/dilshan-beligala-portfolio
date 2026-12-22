@@ -1,47 +1,141 @@
-export type ClipName = "Idle" | "Walk" | "Wave" | "Point" | "Think" | "Type" | "Read";
-export type Transition = "card" | "portal" | "screen";
-export type Scene = { id: string; side: "left" | "right"; clip: ClipName; transition: Transition };
-export const scenes: readonly Scene[] = [
-  { id: "home", side: "right", clip: "Wave", transition: "portal" },
-  { id: "about", side: "left", clip: "Point", transition: "card" },
-  { id: "experience", side: "right", clip: "Think", transition: "card" },
-  { id: "projects", side: "left", clip: "Point", transition: "screen" },
-  { id: "ai-engineering", side: "right", clip: "Type", transition: "portal" },
-  { id: "services", side: "left", clip: "Point", transition: "card" },
-  { id: "testimonials", side: "right", clip: "Wave", transition: "card" },
-  { id: "blogs", side: "left", clip: "Read", transition: "screen" },
-  { id: "resume", side: "right", clip: "Point", transition: "card" },
-  { id: "contact", side: "left", clip: "Wave", transition: "portal" },
-];
-export type Anchor = Scene & { top: number; bottom: number };
-export type Pose = { index: number; progress: number; x: number; visibleFraction: number; clip: ClipName; direction: 1 | -1 };
-export type Rect = { left: number; right: number; top: number; bottom: number };
-export const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(max, n));
-const ease = (n: number) => n * n * (3 - 2 * n);
-
-/** Resolve from absolute page coordinates; reverse and direct jumps use the same path. */
-export function resolvePose(anchors: readonly Anchor[], readingLine: number, direction: 1 | -1): Pose | null {
-  if (!anchors.length) return null;
-  const index = anchors.findLastIndex(a => a.top <= readingLine);
-  if (index < 0) return null;
-  const anchor = anchors[index];
-  const end = anchors[index + 1]?.top ?? anchor.bottom;
-  if (readingLine > end && index === anchors.length - 1) return null;
-  const progress = clamp((readingLine - anchor.top) / Math.max(1, end - anchor.top));
-  const side = anchor.side === "left" ? -1 : 1;
-  const entering = ease(clamp(progress / .14));
-  const leaving = 1 - ease(clamp((progress - .78) / .22));
-  const visibleFraction = Math.min(entering, leaving);
-  const x = side * (.77 + .21 * (1 - visibleFraction));
-  const moving = progress < .14 || progress > .78;
-  return { index, progress, x, visibleFraction, clip: moving ? "Walk" : anchor.clip, direction };
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+function smooth(value: number) {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
 }
 
-export function overlaps(a: Rect, b: Rect): boolean {
-  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+// [sheet, left edge, width, horizontal pivot, top, sole] in source pixels.
+export const frames = [
+  [0, 48, 470, 290, 12, 924],
+  [0, 555, 535, 800, 11, 914],
+  [0, 1110, 460, 1310, 12, 923],
+  [1, 50, 475, 265, 24, 703],
+  [1, 540, 290, 686, 24, 702],
+  [1, 950, 255, 1084, 24, 702],
+  [1, 1350, 295, 1480, 24, 703],
+  [1, 1720, 420, 1883, 29, 704],
+  [2, 150, 225, 260, 24, 705],
+  [2, 530, 280, 665, 24, 703],
+  [2, 930, 290, 1070, 24, 706],
+  [2, 1280, 455, 1500, 24, 705],
+  [2, 1780, 280, 1888, 24, 704],
+] as const;
+
+export function chapterAt(progress: number, narrow = false) {
+  const p = clamp(progress);
+  const ramp = (start: number, end: number) => smooth((p - start) / (end - start));
+  const approach = ramp(0, .20);
+  const track = ramp(.2, .67);
+  const exit = ramp(.69, .99);
+  const large = narrow ? .50 : .66;
+  return {
+    approach,
+    x: .11 + .39 * approach + .9 * exit,
+    floor: .875,
+    height: large,
+    intro: 1 - ramp(.07,.14),
+    words: ramp(.14,.21) * (1 - ramp(.78,.9)),
+    outro: ramp(.82,.93),
+    track,
+  };
 }
 
-/** Never render the figure over protected content. */
-export function isSafe(rect: Rect, protectedRects: readonly Rect[]): boolean {
-  return !protectedRects.some(other => overlaps(rect, other));
+export function figureScale(pose: ReturnType<typeof chapterAt> & {frame: number}, width: number, height: number) {
+  const [,,,,top,sole] = frames[pose.frame];
+  // Guard only the entrance so the walker exits at full scale.
+  const edge = pose.x;
+  return Math.min(pose.height * height, width * (width < 700 ? .99 : .78), width * (edge / .4)) / (sole - top);
+}
+
+export function startMotion(progress: number) {
+  return {
+    progress, extreme: progress, velocity: 0, direction: 1,
+    facing: 1,
+    phase: 0, cadence: 0, effort: 0, resting: true,
+  };
+}
+
+export type Motion = ReturnType<typeof startMotion>;
+const approach = (from: number, to: number, amount: number) =>
+  from + Math.sign(to - from) * Math.min(Math.abs(to - from), amount);
+
+// Each full cycle contains two steps. Limit even fast swipes to 90 steps/min.
+const maxCadence = 90 / 120;
+const maxTravel = .74;
+
+// Integrate in small time steps so a 60 Hz display and a 120 Hz display
+// see the same braking distance. The browser still owns native scrolling.
+export function advance(m: Motion, target: number, seconds: number, w: number, h: number) {
+  if (target === 0) {
+    Object.assign(m, startMotion(0));
+    return;
+  }
+  const narrow = w < 700;
+  let remaining = Math.min(.064, seconds);
+  while (remaining > 0) {
+    const dt = Math.min(remaining, 1/120);
+    remaining -= dt;
+    const error = target - m.progress;
+    const wasMoving = Math.abs(m.velocity) > .015;
+    // Ignore sub-pixel reversals and trackpad recoil.
+    const travel = (target - m.extreme) * m.direction;
+    if (travel > 0) m.extreme = target;
+    if (travel < -.004) {
+      m.direction *= -1;
+      m.extreme = target;
+    }
+    const desired = m.direction;
+    const turning = desired !== m.facing;
+    if (!wasMoving || !turning) {
+      m.facing = approach(m.facing, desired, dt * 6.4);
+    }
+
+    const before = chapterAt(m.progress, narrow);
+    if (turning) {
+      m.velocity = approach(m.velocity, 0, dt * 11);
+      m.progress = clamp(m.progress + m.velocity * dt);
+    } else {
+      // Exact critically damped spring response to a fixed scroll target.
+      const omega = 16;
+      const decay = Math.exp(-omega * dt);
+      const b = m.velocity - omega * error;
+      m.velocity = Math.max(-maxTravel, Math.min(maxTravel, (m.velocity - omega * b * dt) * decay));
+      m.progress = clamp(approach(m.progress, target + (b * dt - error) * decay, dt * maxTravel));
+    }
+    if (Math.abs(m.progress-target) < .00012 && Math.abs(m.velocity) < .006) {
+      m.progress = target;
+      m.velocity = 0;
+    }
+    const after = chapterAt(m.progress, narrow);
+    const height = Math.min(h * after.height, w * (narrow ? .99 : .78));
+    const distance = Math.hypot((after.x-before.x)*w, (after.floor-before.floor)*h)
+      + Math.abs(after.track-before.track)*w*2;
+    const cadence = maxCadence * Math.tanh(distance / (height * dt));
+    const moving = !turning && Math.abs(m.facing) === 1 && cadence > .035;
+    m.cadence = approach(m.cadence, moving ? cadence : 0, dt * (moving ? 3 : 2.5));
+    m.effort = approach(m.effort, moving ? Math.min(1, .25 + cadence * 3) : 0, dt * (moving ? 6 : 3.5));
+    if (moving) {
+      m.phase = (m.phase + m.cadence * dt) % 1;
+    } else if (m.effort) {
+      // Coast toward the next contact without speeding up during braking.
+      m.phase = approach(m.phase, Math.ceil(m.phase*2)/2, dt * m.cadence) % 1;
+    } else {
+      m.phase = 0;
+    }
+    m.resting = m.progress === target && !m.velocity && !m.cadence && !m.effort && m.facing === desired;
+  }
+}
+
+// Contact, compression, passing and swing, then the opposite leg.
+// The forward order is identical in both directions.
+const cycle = [3, 4, 5, 12, 7, 11, 5, 6, 1, 3] as const;
+
+export function characterAt(m: Motion) {
+  const angle = Math.abs(m.facing);
+  const mirror = m.facing < 0 && angle >= .18;
+  if (angle < .18) return { frame: 0, mirror };
+  if (angle < .52) return { frame: 10, mirror };
+  if (angle < .88) return { frame: 9, mirror };
+  if (m.effort < .16) return { frame: 8, mirror };
+  return { frame: cycle[Math.floor(m.phase * cycle.length)], mirror };
 }

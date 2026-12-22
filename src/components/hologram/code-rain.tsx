@@ -1,8 +1,6 @@
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, type RefObject } from "react";
-import { watchResolvedTheme } from "../theme-provider";
 import { effectPalettes, type CodePalette } from "@/lib/theme-effects";
-import type { ResolvedTheme } from "@/lib/theme";
 import type { PointerTarget } from "@/lib/hologram/config";
 
 const snippets = [
@@ -195,8 +193,7 @@ export function CodeRain({ pointer, reveal, wordMix, enabled, active }: {
     if (!enabled || !canvas.current) return;
     const element = canvas.current;
     let ctx: CanvasRenderingContext2D | null;
-    const atlases: Partial<Record<ResolvedTheme, Atlas>> = {};
-    let palette: (typeof effectPalettes)[ResolvedTheme] = effectPalettes.dark;
+    const palette = effectPalettes.dark;
     let sprites: Atlas | undefined;
     try {
       ctx = element.getContext("2d");
@@ -275,17 +272,14 @@ export function CodeRain({ pointer, reveal, wordMix, enabled, active }: {
       queue();
     });
     observer.observe(element);
-    const unwatch = watchResolvedTheme(theme => {
-      palette = effectPalettes[theme];
-      try {
-        sprites = atlases[theme] ??= buildAtlas(palette.code) ?? undefined;
-      } catch {
-        // Keep the CSS fallback if the browser disallows canvas sampling.
-        sprites = undefined;
-      }
-      if (!sprites) delete element.dataset.ready;
-      queue();
-    });
+    try {
+      sprites = buildAtlas(palette.code) ?? undefined;
+    } catch {
+      // Keep the CSS fallback when canvas sampling is unavailable.
+      sprites = undefined;
+    }
+    if (!sprites) delete element.dataset.ready;
+    queue();
     const unsubscribe = reveal.on("change", queue);
     const fallback = () => {
       lost = true;
@@ -307,7 +301,6 @@ export function CodeRain({ pointer, reveal, wordMix, enabled, active }: {
       setRunning.current = () => {};
       cancelAnimationFrame(frame);
       unsubscribe();
-      unwatch();
       observer.disconnect();
       element.removeEventListener("contextlost", fallback);
       delete element.dataset.ready;

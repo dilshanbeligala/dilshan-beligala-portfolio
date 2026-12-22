@@ -188,7 +188,7 @@
 .certificate-media[data-status="loading"] img { opacity: 0; }
 .certificate-loading, .certificate-unavailable { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 1rem; text-align: center; color: var(--text-support); }
 .certificate-unavailable a { text-decoration: underline; color: var(--foreground-accent); }
-.certificate-expand { position: absolute; right: .65rem; bottom: .65rem; display: flex; gap: .4rem; align-items: center; background: #0f172a; color: #fff; border-radius: 6px; padding: .5rem .65rem; font-size: .8rem; }
+.certificate-expand { position: absolute; right: .65rem; bottom: .65rem; display: flex; gap: .4rem; align-items: center; background: var(--surface); color: var(--foreground); border: 1px solid var(--border); border-radius: 6px; padding: .5rem .65rem; font-size: .8rem; }
 .certificate-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: .65rem; padding: clamp(16px, 2.6vw, 28px); width: 100%; min-width: 0; }
 .certificate-id { display: grid; gap: .25rem; color: var(--text-support); font-size: .8rem; overflow-wrap: anywhere; }
 .certificate-id span { font-family: var(--font-geist-mono), monospace; }

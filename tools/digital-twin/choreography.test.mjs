@@ -1,31 +1,120 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolvePose, isSafe, scenes } from "../../src/lib/digital-twin/choreography.ts";
+import { advance, startMotion, characterAt, chapterAt, frames, figureScale } from "../../src/lib/digital-twin/choreography.ts";
 
-const anchors = [
-  { ...scenes[0], top: 100, bottom: 500 },
-  { ...scenes[1], top: 500, bottom: 900 },
-];
-test("direct anchors and reverse scrolling determine identical position", () => {
-  const forward = resolvePose(anchors, 620, 1);
-  const reverse = resolvePose(anchors, 620, -1);
-  assert.equal(forward.index, 1);
-  assert.equal(forward.x, reverse.x);
-  assert.equal(forward.progress, reverse.progress);
-  assert.equal(reverse.direction, -1);
+test("scroll reverses deterministically across all poses", () => {
+  const journey = Array.from({ length: 1001 }, (_, i) => chapterAt(i / 1000));
+  journey.reverse().forEach((pose,i) => assert.deepEqual(pose, chapterAt((1000-i)/1000)));
 });
-test("entry and exit clip to zero at the section boundary", () => {
-  assert.equal(resolvePose(anchors, 100, 1).visibleFraction, 0);
-  assert.equal(resolvePose(anchors, 500, 1).visibleFraction, 0);
-  assert.ok(resolvePose(anchors, 300, 1).visibleFraction > .99);
+test("walk leads directly to the right exit on level ground", () => {
+  for (const mobile of [true, false]) {
+    let x = 0;
+    for (let i=0; i<=1000; i++) {
+      const pose = chapterAt(i/1000, mobile);
+      assert.equal(pose.floor, .875);
+      assert.ok(pose.x >= x);
+      x = pose.x;
+    }
+  }
 });
-test("outside the journey and missing sections resolve safely", () => {
-  assert.equal(resolvePose([], 500, 1), null);
-  assert.equal(resolvePose(anchors, 0, 1), null);
-  assert.equal(resolvePose(anchors, 901, 1), null);
+test("all poses stay in bounds before exit and clear the right edge at full scale", () => {
+  for(const [w,h] of [[320,740],[390,844],[768,1024],[1440,900],[1920,1080]]) {
+    for(let i=0;i<=1000;i++) {
+      for(let frame=0; frame<frames.length; frame++) {
+      const pose={...chapterAt(i/1000,w<700),frame};
+      const [,left,width,pivot]=frames[pose.frame];
+      const scale=figureScale(pose,w,h);
+      const x=w*pose.x-(pivot-left)*scale;
+      const mirrored=w*pose.x-(left+width-pivot)*scale;
+      assert.ok(Math.min(x,mirrored)>=-1 && pose.floor>pose.height);
+      if(i<=690) assert.ok(Math.max(x,mirrored)+width*scale<=w+1);
+      else assert.equal(scale,figureScale({...pose,x:.5},w,h));
+      if(i===1000) assert.ok(Math.min(x,mirrored)>w);
+      }
+    }
+  }
 });
-test("protected rectangles prevent content overlap", () => {
-  const figure = { left: 0, right: 100, top: 0, bottom: 200 };
-  assert.equal(isSafe(figure, [{ left: 40, right: 90, top: 40, bottom: 80 }]), false);
-  assert.equal(isSafe(figure, [{ left: 100, right: 200, top: 0, bottom: 200 }]), true);
+
+test("turn through front before walking left and plant both feet at rest", () => {
+  for (const hz of [30,60,120,144]) {
+    const m = startMotion(.45);
+    const seen = new Set();
+    for (let i=0;i<2*hz;i++) {
+      advance(m,.24,1/hz,1280,800);
+      const {frame,mirror}=characterAt(m);
+      seen.add(frame);
+      if (m.velocity < -.01) assert.ok(mirror);
+    }
+    for(const id of [9,10,0,8]) assert.ok(seen.has(id));
+    assert.ok(m.resting);
+    assert.deepEqual(characterAt(m),{frame:8,mirror:true});
+    assert.equal(m.progress,.24);
+  }
+});
+test("fast flicks, direction changes and idle endpoints settle",()=>{
+  const m=startMotion(0);
+  assert.equal(characterAt(m).frame,8);
+  for (const goal of [.7,.2,.85,.35,.9,.25,1,0,1]) {
+    for(let i=0;i<120;i++) {
+      advance(m,goal,1/60,390,844);
+      assert.ok(m.progress>=0 && m.progress<=1);
+      assert.ok(frames[characterAt(m).frame]);
+    }
+    assert.ok(m.resting);
+    assert.equal(m.progress,goal);
+  }
+  assert.equal(m.facing,1);
+});
+test("recoil does not trigger an unwanted turn",()=>{
+  const m=startMotion(.4);
+  for(let i=0;i<60;i++) advance(m,.399,1/60,800,600);
+  assert.equal(m.facing,1);
+  assert.ok(m.resting);
+});
+test("mid-stride reversal brakes before pivoting, then resumes forward gait",()=>{
+  const m=startMotion(.25);
+  for(let i=0;i<10;i++) advance(m,.44,1/60,1280,800);
+  assert.ok(m.velocity>.05 && m.effort>.1);
+  const before=m.progress;
+  let front=false, walking=false;
+  for(let i=0;i<90;i++){
+    advance(m,.22,1/60,1280,800);
+    if(i===0) assert.ok(m.progress>before);
+    if(characterAt(m).frame===0) front=true;
+    if(m.velocity<-.02){
+      assert.ok(front && m.facing===-1);
+      if(m.effort>.25) walking=true;
+    }
+  }
+  assert.ok(walking && m.resting);
+});
+test("slow continuous reverse input eventually crosses the turn threshold",()=>{
+  const m=startMotion(.36);
+  for(let i=0;i<120;i++) advance(m,.36-i*.0001,1/60,1280,800);
+  assert.equal(m.facing,-1);
+});
+test("fast swipes and braking keep the walk at or below 90 steps per minute",()=>{
+  for (const hz of [30,60,120,144]) {
+    for(const [w,h] of [[390,844],[1440,900]]) {
+      const m=startMotion(.22);
+      let peak=0;
+      for(let i=0;i<4*hz;i++) {
+        const previous=m.phase;
+        advance(m,i<hz ? .83 : .23,1/hz,w,h);
+        peak=Math.max(peak,m.cadence);
+        assert.ok(m.cadence>=0 && m.cadence<=.75);
+        if(m.effort>0) assert.ok((m.phase-previous+1)%1 <= .75/hz+1e-8);
+      }
+      assert.ok(peak>.6 && m.resting && m.cadence===0);
+    }
+  }
+});
+
+test("second panel starts at the left edge and walks toward center",()=>{
+  const m=startMotion(0);
+  assert.equal(chapterAt(0).x,.11);
+  for(let i=0;i<12;i++) advance(m,.12,1/60,1440,900);
+  assert.ok(m.effort>0 && m.facing===1);
+  assert.ok(chapterAt(m.progress).x>.11);
+  assert.equal(chapterAt(.2).x,.5);
 });
