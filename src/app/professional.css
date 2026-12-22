@@ -195,7 +195,7 @@
   font-size: .82rem;
 }
 .home-archive-nav a:hover {
-  color: var(--cyan);
+  color: var(--foreground-accent);
   border-color: var(--border-accent);
 }
 .home-archive {

@@ -52,7 +52,7 @@
   border-radius: 12px;
   background: var(--surface-accent);
   border: 1px solid var(--border-accent);
-  color: var(--accent);
+  color: var(--foreground-accent);
 }
 
 .resume-document {

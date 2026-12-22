@@ -119,7 +119,7 @@ footer.engineering-footer {
   color: var(--text-support);
   transition: color .22s;
 }
-.engineering-footer .footer-social-links a:hover, .footer-back-to-top:hover { color: var(--accent); }
+.engineering-footer .footer-social-links a:hover, .footer-back-to-top:hover { color: var(--foreground-accent); }
 .engineering-footer .footer-social-links a > span[aria-hidden] { display: inline-grid; place-items: center; color: var(--accent); }
 .engineering-footer .footer-social-links svg, .engineering-footer .footer-social-links img { width: 16px; height: 16px; }
 .footer-linkedin-mark { font-weight: 700; width: 16px; }
@@ -151,5 +151,5 @@ footer.engineering-footer {
   font-size: .875rem;
   padding-block: 12px;
 }
-.footer-resume-link:hover { color: var(--accent); }
+.footer-resume-link:hover { color: var(--foreground-accent); }
 .footer-resume-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
