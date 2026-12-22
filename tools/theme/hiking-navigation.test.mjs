@@ -70,5 +70,13 @@ test("selected navigation is visible without relying on color alone", () => {
   assert.match(rule(css, ".desktop-nav a.active:after"), /opacity:1/);
   assert.match(rule(css, ".mobile-menu nav a[aria-current]"), /box-shadow:inset 0 -2px/);
   assert.match(rule(css, ".site-header :focus-visible,.mobile-menu :focus-visible"), /outline-color:var\(--nav-accent\)/);
-  assert.match(css, /@media \(forced-colors: active\)\s*{\s*\.site-header\s*{\s*background-image:none;\s*}\s*\.desktop-nav a\.active,\.mobile-menu nav a\[aria-current\]\s*{\s*text-decoration:underline/);
+  assert.match(css, /@media \(forced-colors: active\)\s*{[\s\S]*?\.desktop-nav a\.active,\.mobile-menu nav a\[aria-current\]\s*{\s*text-decoration:underline/);
+});
+
+test("the mountain silhouette is decorative and does not clip interactive links", () => {
+  assert.match(css, /\.site-header\s*\{[^}]*background:transparent;[^}]*--ridge-shape:polygon\(/s);
+  assert.doesNotMatch(rule(css, ".site-header"), /clip-path:/);
+  assert.match(css, /\.site-header::before,\s*\.site-header::after\s*\{[^}]*pointer-events:none;[^}]*clip-path:var\(--ridge-shape\)/s);
+  assert.match(css, /--ridge-top:11px;[\s\S]*?--ridge-shape:polygon\(/);
+  assert.match(css, /\.site-header::before\s*\{\s*background:CanvasText; forced-color-adjust:none;/);
 });

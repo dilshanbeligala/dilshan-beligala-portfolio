@@ -111,18 +111,39 @@ button {
   justify-content:space-between;
   gap:20px;
   padding:17px 22px;
-  border:1px solid var(--nav-rule);
-  border-radius:13px;
-  background-color:var(--nav-canvas);
-  /* Quiet contour lines fade out behind the signature, away from the links. */
-  background-image:
-    linear-gradient(90deg, transparent, var(--nav-canvas) 94%),
-    repeating-radial-gradient(ellipse at 0% 120%, transparent 0 12px,
-      color-mix(in srgb, var(--nav-accent) 9%, transparent) 12px 13px, transparent 13px 21px);
-  background-size:180px 100%;
-  background-position:left center;
-  background-repeat:no-repeat;
-  box-shadow:0 1px 2px var(--shadow), 0 10px 32px var(--shadow);
+  border:1px solid transparent;
+  background:transparent;
+  isolation:isolate;
+  --ridge-top:20px;
+  --ridge-side:6px;
+  --ridge-bottom:8px;
+  /* An irregular alpine ridgeline above the links and a tapered valley below.
+     The silhouette belongs to decoration only: no hit targets are clipped. */
+  --ridge-shape:polygon(
+    0 44%, 2% 28%, 5% 17%, 8% 0, 11% 18%, 14% 9%, 18% 22%,
+    24% 29%, 29% 16%, 34% 5%, 37% 15%, 40% 12%, 45% 29%,
+    50% 21%, 55% 8%, 58% 0, 63% 20%, 67% 26%, 72% 14%, 76% 9%,
+    80% 27%, 84% 16%, 89% 2%, 93% 17%, 97% 26%, 100% 42%,
+    100% 73%, 98% 85%, 94% 94%, 88% 96%, 81% 93%, 70% 98%,
+    62% 96%, 53% 100%, 43% 97%, 33% 99%, 25% 96%, 16% 98%,
+    9% 95%, 4% 91%, 1.5% 84%, 0 73%);
+}
+.site-header::before,
+.site-header::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  clip-path:var(--ridge-shape);
+}
+.site-header::before {
+  z-index:-2;
+  inset:calc(-1 * var(--ridge-top)) calc(-1 * var(--ridge-side)) calc(-1 * var(--ridge-bottom));
+  background:color-mix(in srgb,var(--nav-accent) 58%,var(--nav-rule));
+}
+.site-header::after {
+  z-index:-1;
+  inset:calc(1.5px - var(--ridge-top)) calc(1.5px - var(--ridge-side)) calc(1.5px - var(--ridge-bottom));
+  background:linear-gradient(180deg,var(--nav-tint),var(--nav-canvas) 34%);
 }
 .brand {
   display: grid;
@@ -137,6 +158,7 @@ button {
   height: 37px;
   object-fit: cover;
   object-position: 50% 61%;
+  mix-blend-mode:multiply;
 }
 .brand-role {
   font-size: .6875rem;
@@ -728,7 +750,9 @@ footer p {
   text-underline-offset:.2em;
 }
 @media (forced-colors: active) {
-  .site-header { background-image:none; }
+  .site-header::before { background:CanvasText; forced-color-adjust:none; }
+  .site-header::after { background:Canvas; forced-color-adjust:none; }
+  .brand-signature { mix-blend-mode:normal; }
   .desktop-nav a.active,.mobile-menu nav a[aria-current] {
     text-decoration:underline;
     text-underline-offset:.24em;
@@ -832,8 +856,16 @@ footer p {
     top:14px;
     width:calc(100% - 32px);
     padding:8px 10px;
-    border-radius:10px;
-    gap:8px
+    gap:8px;
+    --ridge-top:11px;
+    --ridge-side:4px;
+    --ridge-bottom:5px;
+    --ridge-shape:polygon(
+      0 35%, 4% 16%, 10% 0, 16% 16%, 23% 7%, 31% 19%,
+      42% 10%, 50% 0, 60% 19%, 67% 12%, 73% 19%, 83% 0,
+      90% 15%, 96% 8%, 100% 34%, 100% 75%, 97% 90%, 92% 95%,
+      81% 94%, 71% 98%, 59% 95%, 50% 100%, 39% 96%, 28% 98%,
+      16% 95%, 6% 92%, 2% 84%, 0 74%)
   }
 
   .header-cta {
