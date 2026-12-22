@@ -10,8 +10,8 @@ dialog.db-loader {
   margin: 0;
   border: 0;
   padding: 0;
-  background: #fff;
-  color: #10253d;
+  background: var(--background, #F8F7F4);
+  color: var(--foreground, #17191C);
   --signature-width: min(76vw, 400px, 105svh);
 }
 @media screen and (scripting: enabled) {
@@ -42,12 +42,12 @@ html:has(.db-loader:modal) { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .db-meter span { width: 4ch; text-align: right; }
-.db-meter div { flex: 1; height: 2px; background: #e2ebf1; }
+.db-meter div { flex: 1; height: 2px; background: var(--border, #DEDEDA); }
 .db-meter i {
   display: block;
   height: 100%;
   transform-origin: left;
-  background: linear-gradient(90deg, #092349, #00b9da);
+  background: linear-gradient(90deg, #091B36, #006D77);
 }
 @media (prefers-reduced-motion: no-preference) {
   .db-intro img { animation: db-write 620ms cubic-bezier(.35,.08,.24,1) both; }
