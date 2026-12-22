@@ -229,14 +229,15 @@ test("fixed header and the road use all available width without overflow-prone o
   assert.match(css, /@media\(width < 1280px\)\s*{\s*\.desktop-nav\s*{\s*display:none/);
 });
 
-test("hero name uses one blue hue and all animated overlays stay in the blue family", () => {
+test("hero first name retains original navy, surname uses ocean blue and animated overlays stay blue", () => {
   const page = read("src/app/page.tsx");
   assert.match(page, /\{ text: "DILSHAN" \}/);
   assert.match(page, /\{ text: "BELIGALA\." \}/);
   assert.doesNotMatch(page, /accents:\s*\[0, 8\]/);
-  assert.match(rule(css, ".name"), /color:var\(--palette-ocean\)/);
+  assert.match(rule(css, ".name"), /color:var\(--palette-navy\)/);
   assert.match(rule(css, ".name-accent"), /color:inherit/);
-  assert.doesNotMatch(css, /\.name>span:nth-child\(2\)\s*{[^}]*color:/);
+  assert.match(rule(css, ".name>span:nth-child(2)"), /color:var\(--palette-ocean\)/);
+  contrast("--palette-navy", "--nav-canvas", 4.5);
   for (const layer of [".glitch-plane-cyan", ".glitch-plane-violet", ".glitch-plane-pixel"]) {
     assert.match(rule(css, layer), /color:\s*var\(--palette-ocean(?:-ink)?\)/);
   }

@@ -305,7 +305,7 @@ button {
   z-index:2
 }
 .name {
-  color:var(--palette-ocean);
+  color:var(--palette-navy);
   font-size:min(7.35vw,122px);
   font-weight:550;
   letter-spacing:-.065em;
@@ -314,6 +314,9 @@ button {
 }
 .name>span {
   display:block
+}
+.name>span:nth-child(2) {
+  color:var(--palette-ocean);
 }
 .name-accent {
   color:inherit
