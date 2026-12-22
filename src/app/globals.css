@@ -1127,9 +1127,7 @@ footer p {
 .hologram-canvas,
 .hologram-ready .hologram-fallback { visibility: hidden; }
 .hologram-ready .hologram-canvas { visibility: visible; }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .hologram-art:not([data-static]) .hologram-fallback { visibility: hidden; }
-}
+
 .hologram-topline {
   position: absolute;
   top: 4%;
