@@ -66,17 +66,36 @@ test("navigation text, CTA states and control outlines maintain contrast", () =>
   contrast("--nav-on-accent", "--nav-accent-ink", 4.5);
 });
 
-test("selected navigation is visible without relying on color alone", () => {
-  assert.match(rule(css, ".desktop-nav a.active:after"), /opacity:1/);
-  assert.match(rule(css, ".mobile-menu nav a[aria-current]"), /box-shadow:inset 0 -2px/);
+test("the active waypoint is clear without relying on color alone", () => {
+  const current = rule(css, '.desktop-nav a[aria-current="location"]::after');
+  assert.match(current, /outline:2px solid var\(--nav-accent\)/);
+  assert.match(current, /scale\(1\.12\)/);
+  assert.match(rule(css, ".mobile-menu nav a[aria-current]::before"), /outline:2px solid var\(--nav-accent\)/);
   assert.match(rule(css, ".site-header :focus-visible,.mobile-menu :focus-visible"), /outline-color:var\(--nav-accent\)/);
   assert.match(css, /@media \(forced-colors: active\)\s*{[\s\S]*?\.desktop-nav a\.active,\.mobile-menu nav a\[aria-current\]\s*{\s*text-decoration:underline/);
 });
 
-test("the mountain silhouette is decorative and does not clip interactive links", () => {
-  assert.match(css, /\.site-header\s*\{[^}]*background:transparent;[^}]*--ridge-shape:polygon\(/s);
-  assert.doesNotMatch(rule(css, ".site-header"), /clip-path:/);
-  assert.match(css, /\.site-header::before,\s*\.site-header::after\s*\{[^}]*pointer-events:none;[^}]*clip-path:var\(--ridge-shape\)/s);
-  assert.match(css, /--ridge-top:11px;[\s\S]*?--ridge-shape:polygon\(/);
-  assert.match(css, /\.site-header::before\s*\{\s*background:CanvasText; forced-color-adjust:none;/);
+test("the horizontal route is connected to actual navigation waypoints", () => {
+  const trail = rule(css, ".desktop-nav a::before");
+  assert.match(rule(css, ".desktop-nav"), /gap:var\(--trail-gap\)/);
+  assert.match(trail, /inset-inline:calc\(var\(--trail-gap\) \/ -2\)/);
+  assert.match(trail, /background:var\(--trail-dashes\)/);
+  assert.match(trail, /pointer-events:none/);
+  assert.match(rule(css, ".desktop-nav a::after"), /left:50%/);
+  assert.match(rule(css, ".desktop-nav a:first-child::before"), /inset-inline-start:50%/);
+  assert.match(rule(css, ".desktop-nav a:last-child::before"), /inset-inline-end:50%/);
+  assert.match(rule(css, '.desktop-nav a:has(~ a[aria-current="location"])::before'), /background:var\(--nav-accent\)/);
+  assert.match(rule(css, '.desktop-nav a[aria-current="location"]::before'), /var\(--nav-accent\) 50%/);
+  assert.match(theme, /\.desktop-nav\s*{\s*--trail-gap: 13px;/);
+});
+
+test("navigation is borderless and compact screens retain accessible trail markers", () => {
+  const header = rule(css, ".site-header");
+  assert.match(header, /background:transparent;/);
+  assert.match(header, /border:1px solid transparent;/);
+  assert.doesNotMatch(header, /clip-path|--ridge-shape/);
+  assert.match(rule(css, ".site-header::before"), /pointer-events:none/);
+  assert.match(css, /@media\(width < 1280px\)\s*{[\s\S]*?\.site-header::after\s*{[\s\S]*?repeating-linear-gradient/);
+  assert.match(rule(css, ".mobile-menu nav::before"), /repeating-linear-gradient\(180deg/);
+  assert.match(rule(css, ".mobile-menu nav a::before"), /pointer-events:none/);
 });

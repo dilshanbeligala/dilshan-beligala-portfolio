@@ -114,36 +114,19 @@ button {
   border:1px solid transparent;
   background:transparent;
   isolation:isolate;
-  --ridge-top:20px;
-  --ridge-side:6px;
-  --ridge-bottom:8px;
-  /* An irregular alpine ridgeline above the links and a tapered valley below.
-     The silhouette belongs to decoration only: no hit targets are clipped. */
-  --ridge-shape:polygon(
-    0 44%, 2% 28%, 5% 17%, 8% 0, 11% 18%, 14% 9%, 18% 22%,
-    24% 29%, 29% 16%, 34% 5%, 37% 15%, 40% 12%, 45% 29%,
-    50% 21%, 55% 8%, 58% 0, 63% 20%, 67% 26%, 72% 14%, 76% 9%,
-    80% 27%, 84% 16%, 89% 2%, 93% 17%, 97% 26%, 100% 42%,
-    100% 73%, 98% 85%, 94% 94%, 88% 96%, 81% 93%, 70% 98%,
-    62% 96%, 53% 100%, 43% 97%, 33% 99%, 25% 96%, 16% 98%,
-    9% 95%, 4% 91%, 1.5% 84%, 0 73%);
 }
-.site-header::before,
-.site-header::after {
+/* A borderless, feathered canvas preserves readability above scrolling content.
+   The route itself comes from the real links, not from a clipped container. */
+.site-header::before {
   content:"";
   position:absolute;
-  pointer-events:none;
-  clip-path:var(--ridge-shape);
-}
-.site-header::before {
-  z-index:-2;
-  inset:calc(-1 * var(--ridge-top)) calc(-1 * var(--ridge-side)) calc(-1 * var(--ridge-bottom));
-  background:color-mix(in srgb,var(--nav-accent) 58%,var(--nav-rule));
-}
-.site-header::after {
+  inset:-7px -6px -8px;
   z-index:-1;
-  inset:calc(1.5px - var(--ridge-top)) calc(1.5px - var(--ridge-side)) calc(1.5px - var(--ridge-bottom));
-  background:linear-gradient(180deg,var(--nav-tint),var(--nav-canvas) 34%);
+  pointer-events:none;
+  background:var(--nav-canvas);
+  mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent),
+    linear-gradient(to bottom,transparent,#000 7px,#000 calc(100% - 8px),transparent);
+  mask-composite:intersect;
 }
 .brand {
   display: grid;
@@ -169,43 +152,77 @@ button {
   white-space: nowrap;
 }
 .desktop-nav {
+  --trail-gap:25px;
+  --trail-dashes:repeating-linear-gradient(90deg,var(--nav-control) 0 4px,transparent 4px 8px);
   display:flex;
   align-items:center;
-  gap:25px
+  gap:var(--trail-gap);
 }
 .desktop-nav a {
   position:relative;
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
   font-size:var(--type-label);
   font-weight:550;
+  line-height:1.4;
   color:var(--nav-ink);
   white-space:nowrap;
-  padding-block:10px;
-  border-radius:7px;
-  transition:color .2s, background-color .2s, box-shadow .2s
+  padding-block:5px 20px;
+  transition:color .2s;
 }
-.desktop-nav a:hover,.desktop-nav a:focus-visible,.desktop-nav a.active {
-  color:var(--nav-accent-ink)
+.desktop-nav a:is(:hover,:focus-visible,[aria-current="location"]) {
+  color:var(--nav-accent-ink);
 }
-.desktop-nav a.active {
-  background:var(--nav-tint);
-  box-shadow:0 0 0 4px var(--nav-tint);
-}
-.desktop-nav a:after {
+/* Each link owns its part of the horizontal trail, so varying label widths
+   and the existing responsive navigation gaps never detach the waypoints. */
+.desktop-nav a::before {
   content:"";
   position:absolute;
-  bottom:3px;
-  left:50%;
-  width:16px;
+  inset-inline:calc(var(--trail-gap) / -2);
+  bottom:8px;
   height:2px;
-  border-radius:2px;
-  background:var(--nav-accent);
-  opacity:0;
-  transform:translate(-50%,3px);
-  transition:opacity .2s,transform .2s
+  background:var(--trail-dashes);
+  pointer-events:none;
 }
-.desktop-nav a.active:after {
-  opacity:1;
-  transform:translate(-50%,0)
+.desktop-nav a:first-child::before { inset-inline-start:50%; }
+.desktop-nav a:last-child::before { inset-inline-end:50%; }
+.desktop-nav a::after {
+  content:"";
+  position:absolute;
+  bottom:4px;
+  left:50%;
+  width:10px;
+  height:10px;
+  border:1.5px solid var(--nav-control);
+  border-radius:50%;
+  background:var(--nav-canvas);
+  transform:translateX(-50%);
+  transition:transform .2s, background-color .2s, border-color .2s;
+  pointer-events:none;
+}
+.desktop-nav a:has(~ a[aria-current="location"])::before {
+  background:var(--nav-accent);
+}
+.desktop-nav a:has(~ a[aria-current="location"])::after {
+  background:var(--nav-accent);
+  border-color:var(--nav-accent);
+}
+.desktop-nav a[aria-current="location"]::before {
+  background:linear-gradient(90deg,var(--nav-accent) 50%,transparent 50%),var(--trail-dashes);
+}
+.desktop-nav a:first-child[aria-current="location"]::before { background:var(--trail-dashes); }
+.desktop-nav a:last-child[aria-current="location"]::before { background:var(--nav-accent); }
+.desktop-nav a[aria-current="location"]::after {
+  background:var(--nav-accent);
+  border-color:var(--nav-accent);
+  outline:2px solid var(--nav-accent);
+  outline-offset:3px;
+  transform:translateX(-50%) scale(1.12);
+}
+.desktop-nav a:not([aria-current]):is(:hover,:focus-visible)::after {
+  border-color:var(--nav-accent);
+  transform:translateX(-50%) scale(1.2);
 }
 .header-cta {
   display:flex;
@@ -711,15 +728,26 @@ footer p {
   color:var(--nav-accent-ink)
 }
 .mobile-menu nav {
+  position:relative;
   display:flex;
   flex-direction:column;
   margin-bottom:30px
 }
+.mobile-menu nav::before {
+  content:"";
+  position:absolute;
+  inset-block:24px;
+  left:5px;
+  width:2px;
+  background:repeating-linear-gradient(180deg,var(--nav-control) 0 4px,transparent 4px 8px);
+  pointer-events:none;
+}
 .mobile-menu nav a {
+  position:relative;
   display:flex;
   align-items:center;
   gap:16px;
-  padding:20px 0;
+  padding:20px 0 20px 22px;
   border-bottom:1px solid var(--nav-rule);
   font-size:25px;
   letter-spacing:-1px;
@@ -736,10 +764,27 @@ footer p {
 .mobile-menu nav a:is(:hover,:focus-visible,[aria-current]) {
   color:var(--nav-accent-ink);
 }
+.mobile-menu nav a::before {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:1px;
+  width:10px;
+  height:10px;
+  border:1.5px solid var(--nav-control);
+  border-radius:50%;
+  background:var(--nav-canvas);
+  transform:translateY(-50%);
+  pointer-events:none;
+}
 .mobile-menu nav a[aria-current] {
-  background:var(--nav-tint);
   border-bottom-color:var(--nav-accent);
-  box-shadow:inset 0 -2px var(--nav-accent);
+}
+.mobile-menu nav a[aria-current]::before {
+  background:var(--nav-accent);
+  border-color:var(--nav-accent);
+  outline:2px solid var(--nav-accent);
+  outline-offset:2px;
 }
 .mobile-menu .mobile-menu-caption {
   color:var(--nav-accent-ink);
@@ -750,14 +795,19 @@ footer p {
   text-underline-offset:.2em;
 }
 @media (forced-colors: active) {
-  .site-header::before { background:CanvasText; forced-color-adjust:none; }
-  .site-header::after { background:Canvas; forced-color-adjust:none; }
+  .site-header::before { background:Canvas; mask:none; forced-color-adjust:none; }
+  .desktop-nav a::before { background:CanvasText; forced-color-adjust:none; }
+  .desktop-nav a[aria-current]::after,.mobile-menu nav a[aria-current]::before {
+    background:Highlight;
+    outline-color:Highlight;
+    forced-color-adjust:none;
+  }
   .brand-signature { mix-blend-mode:normal; }
   .desktop-nav a.active,.mobile-menu nav a[aria-current] {
     text-decoration:underline;
     text-underline-offset:.24em;
   }
-  .desktop-nav a.active:after { background:Highlight; }
+  .site-header .desktop-nav a.active::after { background:Highlight; }
   .header-cta { border-color:ButtonText; }
 }
 
@@ -800,7 +850,7 @@ footer p {
 }
 @media(max-width:1200px) {
   .desktop-nav {
-    gap:17px
+    --trail-gap:17px;
   }
   .site-header {
     width:calc(100% - 64px);
@@ -821,6 +871,17 @@ footer p {
 @media(width < 1280px) {
   .desktop-nav {
     display:none
+  }
+  /* The compact header retains an unobtrusive horizontal trail accent;
+     navigation items stay accessible in the existing modal menu. */
+  .site-header::after {
+    content:"";
+    position:absolute;
+    inset-inline:14px;
+    bottom:1px;
+    height:2px;
+    background:repeating-linear-gradient(90deg,var(--nav-control) 0 4px,transparent 4px 8px);
+    pointer-events:none;
   }
   .menu-toggle {
     display:block
@@ -857,15 +918,7 @@ footer p {
     width:calc(100% - 32px);
     padding:8px 10px;
     gap:8px;
-    --ridge-top:11px;
-    --ridge-side:4px;
-    --ridge-bottom:5px;
-    --ridge-shape:polygon(
-      0 35%, 4% 16%, 10% 0, 16% 16%, 23% 7%, 31% 19%,
-      42% 10%, 50% 0, 60% 19%, 67% 12%, 73% 19%, 83% 0,
-      90% 15%, 96% 8%, 100% 34%, 100% 75%, 97% 90%, 92% 95%,
-      81% 94%, 71% 98%, 59% 95%, 50% 100%, 39% 96%, 28% 98%,
-      16% 95%, 6% 92%, 2% 84%, 0 74%)
+
   }
 
   .header-cta {
@@ -1020,7 +1073,7 @@ footer p {
   }
   .mobile-menu nav a {
     font-size:24px;
-    padding:17px 0
+    padding-block:17px
   }
   .mobile-menu>.eyebrow {
     font-size:8px
