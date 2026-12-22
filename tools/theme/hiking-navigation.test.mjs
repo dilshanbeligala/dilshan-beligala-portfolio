@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { buildNavigationRoad, ROAD_HEIGHT, roadProgress } from "../../src/lib/navigation-road.ts";
 
 const read = path => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
 const css = read("src/app/globals.css");
 const theme = read("src/app/theme.css");
 const headerComponent = read("src/components/site-header.tsx");
+const roadComponent = read("src/components/desktop-navigation-road.tsx");
 
 function rule(source, selector) {
   const start = source.indexOf(selector + " {");
@@ -80,89 +82,116 @@ test("map colors distinguish travelled, upcoming and current route states", () =
   assert.notEqual(resolve("--map-location"), resolve("--map-travelled-fill"));
 });
 
-test("the active waypoint is clear without relying on color alone", () => {
-  const current = rule(css, '.desktop-nav a[aria-current="location"]::after');
-  assert.match(current, /outline:2px solid var\(--map-location-ink\)/);
-  assert.match(current, /scale\(1\.25\)/);
-  assert.match(current, /border-color:var\(--nav-on-accent\)/);
-  assert.match(rule(css, '.desktop-nav a[aria-current="location"]'), /text-decoration:underline/);
-  assert.match(rule(css, ".mobile-menu nav a[aria-current]::before"), /outline:2px solid var\(--map-location-ink\)/);
-  assert.match(rule(css, ".desktop-nav a::after"), /background:var\(--nav-canvas\)/);
-  assert.match(rule(css, ".site-header :focus-visible,.mobile-menu :focus-visible"), /outline-color:var\(--nav-accent\)/);
-  assert.match(css, /@media \(forced-colors: active\)\s*{[\s\S]*?\.desktop-nav a\.active,\.mobile-menu nav a\[aria-current\]\s*{\s*text-decoration:underline/);
-});
-
-function vectorMask(name, width, dashed) {
-  const value = tokens(rule(css, ".desktop-nav"))[name];
-  assert.ok(value, name);
-  const encoded = /^url\("data:image\/svg\+xml,(.*)"\)$/.exec(value);
-  assert.ok(encoded, name);
-  const svg = decodeURIComponent(encoded[1]);
-  assert.match(svg, /viewBox="0 0 100 28"/);
-  assert.ok(svg.includes('stroke="white" stroke-width="' + width + '"'), name);
-  assert.match(svg, /vector-effect="non-scaling-stroke"/);
-  if (dashed) assert.match(svg, /stroke-dasharray="4 5"/);
-  else assert.doesNotMatch(svg, /stroke-dasharray/);
-  const path = /<path d="([^"]+)"/.exec(svg)?.[1];
-  assert.ok(path, name);
-  return path.match(/-?\d+(?:\.\d+)?/g).map(Number);
+const ids = ["home", "about", "experience", "projects", "ai-engineering", "services", "testimonials", "blogs", "contact"];
+function exampleRoad(width = 850) {
+  // Unequal centres reflect real labels, rather than an equal-column diagram.
+  const fractions = [.028, .10, .21, .33, .46, .59, .72, .85, .96];
+  return buildNavigationRoad(width, ids.map((id, index) => ({ id, x: width * fractions[index] })));
 }
 
-test("three cartographic layers follow identical smooth continuous route geometry", () => {
-  const trail = rule(css, ".desktop-nav .trail-road");
-  assert.match(rule(css, ".desktop-nav"), /gap:var\(--trail-gap\)/);
-  assert.match(trail, /inset-inline:calc\(var\(--trail-gap\) \/ -2 - \.5px\)/);
-  assert.match(trail, /mask-image:var\(--road-edge-mask\)/);
-  assert.match(trail, /mask-mode:alpha/);
-  assert.match(trail, /height:28px/);
-  assert.match(trail, /pointer-events:none/);
-  assert.match(rule(css, ".desktop-nav .trail-road::before"), /mask-image:var\(--road-fill-mask\)/);
-  assert.match(css, /\.desktop-nav \.trail-road::after\s*{\s*background:var\(--road-marking\);\s*mask-image:var\(--road-marking-mask\)/);
-  assert.match(rule(css, ".desktop-nav a::after"), /bottom:calc\(33px - var\(--waypoint-y\)\)/);
-  assert.match(rule(css, ".desktop-nav a::after"), /translate\(-50%,50%\)/);
-  assert.match(rule(css, ".desktop-nav a::after"), /left:50%/);
-  assert.match(rule(css, ".desktop-nav a"), /--waypoint-y:6px/);
-  assert.match(rule(css, ".desktop-nav a:nth-child(even)"), /--waypoint-y:22px/);
-  assert.match(rule(css, ".desktop-nav a:first-child .trail-road"), /inset-inline-start:50%/);
-  assert.match(rule(css, ".desktop-nav a:last-child .trail-road"), /inset-inline-end:50%/);
-  assert.match(theme, /\.desktop-nav\s*{\s*--trail-gap: 13px;/);
-  const paths = {};
-  for (const name of ["crest", "valley", "start", "end-crest", "end-valley"]) {
-    const edge = vectorMask("--trail-" + name + "-edge", 9.5, false);
-    assert.deepEqual(vectorMask("--trail-" + name + "-fill", 6.5, false), edge);
-    assert.deepEqual(vectorMask("--trail-" + name + "-marking", 1.2, true), edge);
-    paths[name] = edge;
-  }
-  for (const path of [paths.crest, paths.valley]) {
-    assert.deepEqual(path.slice(0, 2), [0, 14]);
-    assert.deepEqual(path.slice(-2), [100, 14]);
-    assert.equal(path[3], 14, "horizontal starting tangent");
-    assert.equal(path.at(-3), 14, "horizontal ending tangent");
-  }
-  assert.deepEqual(paths.crest.slice(6, 8), [50, 6]);
-  assert.deepEqual(paths.valley.slice(6, 8), [50, 22]);
-  assert.deepEqual(paths.start.slice(0, 2), [0, 6]);
-  assert.deepEqual(paths.start.slice(-2), [100, 14]);
-  assert.deepEqual(paths["end-crest"].slice(0, 2), [0, 14]);
-  assert.deepEqual(paths["end-crest"].slice(-2), [100, 6]);
-  assert.deepEqual(paths["end-valley"].slice(-2), [100, 22]);
+test("the active map pin and label stand out beyond color alone", () => {
+  assert.match(roadComponent, /state === "current" \? 1\.18 : state === "travelled" \? \.82 : \.88/);
+  assert.match(rule(css, ".trail-pin--current .trail-pin-body"), /stroke:var\(--nav-on-accent\)/);
+  assert.match(rule(css, '.desktop-nav a[aria-current="location"]'), /text-decoration:underline/);
+  assert.match(rule(css, ".mobile-menu nav a[aria-current]::before"), /outline:2px solid var\(--map-location-ink\)/);
+  assert.match(rule(css, ".site-header :focus-visible,.mobile-menu :focus-visible"), /outline-color:var\(--nav-accent\)/);
+  assert.match(css, /@media \(forced-colors: active\)\s*{[\s\S]*?\.desktop-nav a\.active,\.mobile-menu nav a\[aria-current\]\s*{\s*text-decoration:underline/);
+  assert.match(rule(css, ".desktop-nav .trail-route"), /pointer-events:none/);
+  assert.match(roadComponent, /aria-hidden="true" focusable="false"/);
 });
 
-test("past, current, first and last stops color the road at correct endpoints", () => {
-  const travelled = rule(css, '.desktop-nav a:has(~ a:is([aria-current="location"],[data-route-stop="passed"]))');
-  const split = rule(css, '.desktop-nav a:is([aria-current="location"],[data-route-stop="passed"])');
-  const first = rule(css, '.desktop-nav a:first-child[aria-current="location"]');
-  const last = rule(css, '.desktop-nav a:last-child[aria-current="location"]');
-  for (const layer of ["edge", "fill", "marking"]) {
-    assert.ok(travelled.includes("--road-" + layer + ":var(--map-travelled-" + layer + ")"));
-    assert.ok(split.includes("var(--map-travelled-" + layer + ") 50%,var(--map-ahead-" + layer + ") 50%"));
-    assert.ok(first.includes("--road-" + layer + ":var(--map-ahead-" + layer + ")"));
-    assert.ok(last.includes("--road-" + layer + ":var(--map-travelled-" + layer + ")"));
+function cubic(a, b, c, d, t) {
+  return (1-t)**3*a + 3*(1-t)**2*t*b + 3*(1-t)*t*t*c + t**3*d;
+}
+
+test("a continuous road has deep alternating bends and never doubles back", () => {
+  for (const width of [680, 850, 1100]) {
+    const road = exampleRoad(width);
+    assert.ok(road);
+    assert.equal(road.points.length, ids.length);
+    assert.equal(road.segments.length, ids.length - 1);
+    assert.equal((road.path.match(/C /g) ?? []).length, ids.length - 1);
+    assert.equal((road.path.match(/M /g) ?? []).length, 1);
+    assert.deepEqual(road.points.map(p => p.id), ids);
+    assert.equal(road.width, width);
+    for (const [index, segment] of road.segments.entries()) {
+      const { start, end, c1, c2 } = segment;
+      assert.equal(start, road.points[index]);
+      assert.equal(end, road.points[index + 1]);
+      assert.equal(c1.y, start.y, "horizontal starting tangent");
+      assert.equal(c2.y, end.y, "horizontal ending tangent");
+      assert.ok(Math.abs(start.y - end.y) >= 29, "visibly deep switchback");
+      assert.equal(Math.sign(end.y - start.y), index % 2 === 0 ? -1 : 1);
+      let previousX = start.x;
+      for (let n = 1; n <= 100; n++) {
+        const t = n / 100;
+        const x = cubic(start.x, c1.x, c2.x, end.x, t);
+        const y = cubic(start.y, c1.y, c2.y, end.y, t);
+        assert.ok(x >= previousX - .0001, "monotone x keeps route progress unambiguous");
+        assert.ok(y >= 8 && y <= ROAD_HEIGHT - 8, "16px outer road stays within viewBox");
+        previousX = x;
+      }
+    }
   }
-  // Resume has no desktop waypoint: don't reset the route or expose a false aria-current.
-  assert.match(headerComponent, /data-route-stop=\{current === "resume" && item.id === "blogs" \? "passed" : undefined\}/);
+});
+
+test("all four road strokes share a single responsive vector path", () => {
+  assert.match(roadComponent, /d=\{road.path\} stroke=\{gradient\("edge"\)\} strokeWidth=\{16\}/);
+  assert.match(roadComponent, /d=\{road.path\} stroke="var\(--nav-canvas\)" strokeWidth=\{13.6\}/);
+  assert.match(roadComponent, /d=\{road.path\} stroke=\{gradient\("fill"\)\} strokeWidth=\{11.4\}/);
+  assert.match(roadComponent, /d=\{road.path\} stroke=\{gradient\("marking"\)\} strokeWidth=\{1.5\}/);
+  assert.match(roadComponent, /strokeDasharray="6 6"/);
+  assert.match(roadComponent, /gradientUnits="userSpaceOnUse"/);
+  assert.match(roadComponent, /transform=\{\x60translate\(\$\{point.x\} \$\{point.y\}\)/);
+  assert.match(rule(css, ".desktop-nav .trail-route"), /height:68px/);
+  assert.match(rule(css, ".desktop-nav .trail-route"), /overflow:visible/);
+  assert.match(rule(css, ".desktop-nav a"), /min-height:112px/);
+  assert.match(css, /@media \(min-width:1280px\)\s*{\s*html\s*{\s*scroll-padding-top:158px/);
+  assert.match(theme, /\.desktop-nav\s*{\s*--trail-gap: 13px;/);
+});
+
+test("a route is inactive for missing or hidden layout and resizes without stale geometry", () => {
+  assert.equal(buildNavigationRoad(0, []), null);
+  assert.equal(buildNavigationRoad(100, [{ id: "a", x: 50 }]), null);
+  assert.equal(buildNavigationRoad(100, [{ id: "a", x: 80 }, { id: "b", x: 60 }]), null);
+  assert.equal(buildNavigationRoad(100, [{ id: "a", x: 10 }, { id: "b", x: 120 }]), null);
+  const small = exampleRoad(680), large = exampleRoad(1100);
+  assert.notEqual(small.path, large.path);
+  assert.equal(small.points[1].y, large.points[1].y);
+  assert.match(roadComponent, /new ResizeObserver\(scheduleMeasure\)/);
+  assert.match(roadComponent, /requestAnimationFrame\(measure\)/);
+  assert.match(roadComponent, /observer\?\.disconnect\(\)/);
+  assert.match(roadComponent, /cancelAnimationFrame\(frame\)/);
+  assert.match(roadComponent, /document.fonts\?\.ready.then\(scheduleMeasure\)/);
+});
+
+test("route colors track the true current location, including Resume and endpoints", () => {
+  const road = exampleRoad();
+  const initial = roadProgress(road, "home");
+  assert.equal(initial.offset, 0);
+  assert.equal(initial.state(0), "current");
+  assert.equal(initial.state(1), "ahead");
+  for (const index of [1, 3, 5, 7]) {
+    const progress = roadProgress(road, ids[index]);
+    assert.equal(progress.offset, road.points[index].x / road.width);
+    assert.equal(progress.state(index - 1), "travelled");
+    assert.equal(progress.state(index), "current");
+    assert.equal(progress.state(index + 1), "ahead");
+  }
+  const resume = roadProgress(road, "resume");
+  assert.equal(resume.state(7), "travelled");
+  assert.equal(resume.state(8), "ahead");
+  assert.equal(resume.offset, road.points[7].x / road.width);
+  const end = roadProgress(road, "contact");
+  assert.equal(end.offset, 1);
+  assert.equal(end.state(7), "travelled");
+  assert.equal(end.state(8), "current");
+  const aboutPage = roadProgress(road);
+  assert.equal(aboutPage.offset, 0);
+  assert.ok(road.points.every((_, i) => aboutPage.state(i) === "ahead"));
   assert.match(headerComponent, /aria-current=\{ariaCurrent\(item.id\)\}/);
-  assert.match(headerComponent, /<span className="trail-road" aria-hidden="true" \/>/);
+  assert.match(headerComponent, /data-road-id=\{item.id\}/);
+  assert.match(headerComponent, /<DesktopNavigationRoad navRef=\{desktopNav\} current=\{current\} \/>/);
 });
 
 test("navigation is borderless and compact screens retain accessible trail markers", () => {
@@ -176,5 +205,4 @@ test("navigation is borderless and compact screens retain accessible trail marke
   assert.match(rule(css, ".mobile-menu nav a:has(~ a[aria-current])::after"), /var\(--map-travelled-fill\)/);
   assert.match(rule(css, ".mobile-menu nav a[aria-current]::after"), /top \/ 100% 50% no-repeat/);
   assert.match(rule(css, ".mobile-menu nav a::before"), /pointer-events:none/);
-  assert.match(css, /@supports not \(mask-image: linear-gradient\(black,black\)\)\s*{/);
 });

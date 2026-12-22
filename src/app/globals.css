@@ -162,67 +162,24 @@ button {
 }
 .desktop-nav {
   --trail-gap:25px;
-  /* Three matching vector masks draw road casing, pavement and lane markings.
-     Each scales to the actual link width without a map SDK or network request. */
-  --trail-crest-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-crest-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-crest-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-valley-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-valley-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-valley-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-start-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-start-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-start-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-crest-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-crest-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-crest-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-valley-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-valley-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-valley-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
+  position:relative;
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   gap:var(--trail-gap);
 }
 .desktop-nav a {
   position:relative;
+  z-index:1;
   display:inline-flex;
-  align-items:center;
-  min-height:66px;
-  --road-edge-mask:var(--trail-crest-edge);
-  --road-fill-mask:var(--trail-crest-fill);
-  --road-marking-mask:var(--trail-crest-marking);
-  --road-edge:var(--map-ahead-edge);
-  --road-fill:var(--map-ahead-fill);
-  --road-marking:var(--map-ahead-marking);
-  --waypoint-y:6px;
+  align-items:flex-start;
+  min-height:112px;
   font-size:var(--type-label);
   font-weight:550;
   line-height:1.4;
   color:var(--nav-ink);
   white-space:nowrap;
-  padding-block:3px 36px;
+  padding-block:3px 0;
   transition:color .2s;
-}
-.desktop-nav a:nth-child(even) {
-  --road-edge-mask:var(--trail-valley-edge);
-  --road-fill-mask:var(--trail-valley-fill);
-  --road-marking-mask:var(--trail-valley-marking);
-  --waypoint-y:22px;
-}
-.desktop-nav a:first-child {
-  --road-edge-mask:var(--trail-start-edge);
-  --road-fill-mask:var(--trail-start-fill);
-  --road-marking-mask:var(--trail-start-marking);
-}
-.desktop-nav a:last-child {
-  --road-edge-mask:var(--trail-end-crest-edge);
-  --road-fill-mask:var(--trail-end-crest-fill);
-  --road-marking-mask:var(--trail-end-crest-marking);
-}
-.desktop-nav a:last-child:nth-child(even) {
-  --road-edge-mask:var(--trail-end-valley-edge);
-  --road-fill-mask:var(--trail-end-valley-fill);
-  --road-marking-mask:var(--trail-end-valley-marking);
 }
 .desktop-nav a:is(:hover,:focus-visible,[aria-current="location"]) {
   color:var(--map-location-ink);
@@ -232,88 +189,44 @@ button {
   text-underline-offset:.24em;
   text-decoration-thickness:1px;
 }
-/* All three layers share the real waypoint's centre and the same Bézier
-   tangent at adjacent segments. The half-pixel overlap prevents seam gaps. */
-.desktop-nav .trail-road {
+/* One continuous cartographic path, aligned to the actual link centres.
+   The SVG is decorative and does not consume pointer events or layout space. */
+.desktop-nav .trail-route {
   position:absolute;
-  inset-inline:calc(var(--trail-gap) / -2 - .5px);
+  left:0;
   bottom:5px;
-  height:28px;
-  background:var(--road-edge);
-  mask-image:var(--road-edge-mask);
-  mask-repeat:no-repeat;
-  mask-size:100% 100%;
-  mask-mode:alpha;
+  width:100%;
+  height:68px;
+  overflow:visible;
   pointer-events:none;
 }
-.desktop-nav .trail-road::before,
-.desktop-nav .trail-road::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  mask-repeat:no-repeat;
-  mask-size:100% 100%;
-  mask-mode:alpha;
+.trail-pin-body {
+  fill:var(--map-ahead-edge);
+  stroke:var(--nav-canvas);
+  stroke-width:1.35;
+  stroke-linejoin:round;
 }
-.desktop-nav .trail-road::before {
-  background:var(--road-fill);
-  mask-image:var(--road-fill-mask);
+.trail-pin-dot {
+  fill:var(--nav-canvas);
 }
-.desktop-nav .trail-road::after {
-  background:var(--road-marking);
-  mask-image:var(--road-marking-mask);
+.trail-pin--travelled .trail-pin-body {
+  fill:var(--map-travelled-edge);
 }
-.desktop-nav a:first-child .trail-road { inset-inline-start:50%; }
-.desktop-nav a:last-child .trail-road { inset-inline-end:50%; }
-.desktop-nav a::after {
-  content:"";
-  position:absolute;
-  bottom:calc(33px - var(--waypoint-y));
-  left:50%;
-  width:11px;
-  height:11px;
-  border:2px solid var(--map-ahead-edge);
-  border-radius:50%;
-  background:var(--nav-canvas);
-  transform:translate(-50%,50%);
-  transition:transform .2s, background-color .2s, border-color .2s;
-  pointer-events:none;
+.trail-pin--travelled .trail-pin-dot {
+  fill:var(--map-travelled-fill);
 }
-.desktop-nav a:has(~ a:is([aria-current="location"],[data-route-stop="passed"])) {
-  --road-edge:var(--map-travelled-edge);
-  --road-fill:var(--map-travelled-fill);
-  --road-marking:var(--map-travelled-marking);
+.trail-pin--current .trail-pin-body {
+  fill:var(--map-location);
+  stroke:var(--nav-on-accent);
+  stroke-width:1.8;
 }
-.desktop-nav a:has(~ a:is([aria-current="location"],[data-route-stop="passed"]))::after,
-.desktop-nav a[data-route-stop="passed"]::after {
-  background:var(--map-travelled-fill);
-  border-color:var(--map-travelled-edge);
+.trail-pin--current .trail-pin-dot {
+  fill:var(--nav-on-accent);
 }
-.desktop-nav a:is([aria-current="location"],[data-route-stop="passed"]) {
-  --road-edge:linear-gradient(90deg,var(--map-travelled-edge) 50%,var(--map-ahead-edge) 50%);
-  --road-fill:linear-gradient(90deg,var(--map-travelled-fill) 50%,var(--map-ahead-fill) 50%);
-  --road-marking:linear-gradient(90deg,var(--map-travelled-marking) 50%,var(--map-ahead-marking) 50%);
-}
-.desktop-nav a:first-child[aria-current="location"] {
-  --road-edge:var(--map-ahead-edge);
-  --road-fill:var(--map-ahead-fill);
-  --road-marking:var(--map-ahead-marking);
-}
-.desktop-nav a:last-child[aria-current="location"] {
-  --road-edge:var(--map-travelled-edge);
-  --road-fill:var(--map-travelled-fill);
-  --road-marking:var(--map-travelled-marking);
-}
-.desktop-nav a[aria-current="location"]::after {
-  background:var(--map-location);
-  border-color:var(--nav-on-accent);
-  outline:2px solid var(--map-location-ink);
-  outline-offset:1px;
-  transform:translate(-50%,50%) scale(1.25);
-}
-.desktop-nav a:not([aria-current]):is(:hover,:focus-visible)::after {
-  border-color:var(--map-location-ink);
-  transform:translate(-50%,50%) scale(1.15);
+/* Give the larger desktop hairpins enough space without covering anchor targets. */
+@media (min-width:1280px) {
+  html { scroll-padding-top:158px; }
+  .site-header { top:16px; padding-block:8px; }
 }
 .header-cta {
   display:flex;
@@ -911,21 +824,30 @@ footer p {
 @media (forced-colors: active) {
   .site-header::before { background:Canvas; mask:none; forced-color-adjust:none; }
   .site-header::after { background:CanvasText!important; forced-color-adjust:none; }
-  .desktop-nav .trail-road,.mobile-menu nav a::after { background:CanvasText!important; forced-color-adjust:none; }
-  .desktop-nav .trail-road::before { background:Canvas; forced-color-adjust:none; }
-  .desktop-nav .trail-road::after { background:CanvasText; forced-color-adjust:none; }
-  .desktop-nav a::after,.mobile-menu nav a::before {
+  .desktop-nav .trail-route {
+    forced-color-adjust:none;
+    --map-travelled-edge:CanvasText;
+    --map-travelled-fill:CanvasText;
+    --map-travelled-marking:Canvas;
+    --map-ahead-edge:CanvasText;
+    --map-ahead-fill:Canvas;
+    --map-ahead-marking:CanvasText;
+    --map-location:Highlight;
+    --map-location-ink:Highlight;
+    --nav-canvas:Canvas;
+    --nav-on-accent:HighlightText;
+  }
+  .mobile-menu nav a::after { background:CanvasText!important; forced-color-adjust:none; }
+  .mobile-menu nav a::before {
     background:Canvas;
     border-color:CanvasText;
     forced-color-adjust:none;
   }
-  .desktop-nav a:has(~ a:is([aria-current="location"],[data-route-stop="passed"]))::after,
-  .desktop-nav a[data-route-stop="passed"]::after,
   .mobile-menu nav a:has(~ a[aria-current])::before {
     background:CanvasText;
     border-color:CanvasText;
   }
-  .desktop-nav a[aria-current]::after,.mobile-menu nav a[aria-current]::before {
+  .mobile-menu nav a[aria-current]::before {
     background:Highlight;
     border-color:Canvas;
     outline-color:Highlight;
@@ -936,11 +858,10 @@ footer p {
     text-decoration:underline;
     text-underline-offset:.24em;
   }
-  .site-header .desktop-nav a.active::after { background:Highlight; }
   .header-cta { border-color:ButtonText; }
 }
 @supports not (mask-image: linear-gradient(black,black)) {
-  .desktop-nav .trail-road,.site-header::after { display:none; }
+  .site-header::after { display:none; }
 }
 
 

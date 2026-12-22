@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUpRight } from "lucide-react";
 import { MagneticLink } from "./magnetic-link";
+import { DesktopNavigationRoad } from "./desktop-navigation-road";
 import { navigation } from "@/lib/portfolio";
 
 export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
@@ -14,6 +15,7 @@ export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const desktopNav = useRef<HTMLElement>(null);
   useEffect(() => {
     if (page === "about") return;
     const update = () => {
@@ -60,7 +62,10 @@ export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
         <Image className="brand-signature" src="/dilshan-signature.webp" width={868} height={289} alt="Dilshan Beligala" unoptimized loading="eager" />
         <span className="brand-role">AI-Assisted Full-Stack Engineer</span>
       </a>
-      <nav className="desktop-nav" aria-label="Main navigation">{navigation.filter(item => item.id !== "resume").map(item=><a key={item.id} href={href(item.id)} aria-current={ariaCurrent(item.id)} data-route-stop={current === "resume" && item.id === "blogs" ? "passed" : undefined} className={current === item.id ? "active" : undefined}>{item.label}<span className="trail-road" aria-hidden="true" /></a>)}</nav>
+      <nav ref={desktopNav} className="desktop-nav" aria-label="Main navigation">
+        {navigation.filter(item => item.id !== "resume").map(item=><a key={item.id} href={href(item.id)} data-road-id={item.id} aria-current={ariaCurrent(item.id)} className={current === item.id ? "active" : undefined}>{item.label}</a>)}
+        <DesktopNavigationRoad navRef={desktopNav} current={current} />
+      </nav>
       <div className="header-actions">
         <MagneticLink className="header-cta magnetic" aria-label="Let’s Connect" href={href("contact")}><span>Let’s Connect</span> <ArrowUpRight size={15} /></MagneticLink>
       </div>
