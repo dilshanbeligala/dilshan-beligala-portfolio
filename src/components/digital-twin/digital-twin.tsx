@@ -46,7 +46,7 @@ export function DigitalTwin() {
       }
       strip.style.transform = `translate3d(${-2*w*pose.track}px,0,0)`;
       const [index, left, width, pivot, top, sole] = frames[pose.frame];
-      const startHeight = Math.min(.24*w, .4*h, 410) * 1.47;
+      const startHeight = Math.min(.255*w, .425*h, 435) * 1.48;
       const height = startHeight + (pose.height*h - startHeight) * pose.approach;
       // The hips rise slightly as the planted leg passes under the body.
       // Keep the planted sole on the same floor through the weight transfer.
