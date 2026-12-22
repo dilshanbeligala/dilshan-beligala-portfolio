@@ -9,6 +9,8 @@ export function DigitalTwin() {
   useEffect(() => {
     const section = container.current;
     if (!section) return;
+    const opening = section.closest(".journey")?.querySelector<HTMLElement>(".opening-pose");
+    const resetFloor = () => opening?.style.removeProperty("--walking-floor");
     const panel = section.querySelector<HTMLElement>(".twin-panel")!;
     const canvas = section.querySelector("canvas")!;
     const ctx = canvas.getContext("2d");
@@ -27,10 +29,15 @@ export function DigitalTwin() {
     let previousTime = 0;
     const draw = (now: number) => {
       raf = 0;
-      if (!active || !sprites.length || reduced.matches || document.hidden) return;
+      if (!active || reduced.matches || document.hidden) return;
       const rect = section.getBoundingClientRect();
       const w = panel.clientWidth, h = panel.clientHeight;
       if (!w || !h) return;
+      // Follow the incoming floor even while the walking sheets decode.
+      if (rect.top >= 0 || !sprites.length) {
+        opening?.style.setProperty("--walking-floor", (Math.max(0, rect.top) + h * chapterAt(0).floor) + "px");
+      }
+      if (!sprites.length) return;
       const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height - h)));
       // Switch both layers in one paint when the second panel reaches the top.
       section.toggleAttribute("data-walking", progress > 0);
@@ -92,6 +99,7 @@ export function DigitalTwin() {
       } catch {
         if (signal.aborted) return;
         failed = true;
+        resetFloor();
         section.hidden = true;
         section.removeAttribute("data-walking");
       }
@@ -99,6 +107,7 @@ export function DigitalTwin() {
     const observer = new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
       if (!active) {
+        resetFloor();
         motion = undefined;
         previousTime = 0;
       }
@@ -108,6 +117,7 @@ export function DigitalTwin() {
     const refresh = () => {
       section.hidden = reduced.matches || failed;
       if (section.hidden) {
+        resetFloor();
         section.removeAttribute("data-walking");
         canvas.hidden = true;
         motion = undefined;
@@ -125,6 +135,7 @@ export function DigitalTwin() {
     layout.observe(panel);
     layout.observe(document.body);
     return () => {
+      resetFloor();
       controller.abort();
       observer.disconnect();
       layout.disconnect();

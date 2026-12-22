@@ -1473,7 +1473,9 @@ footer p {
 }
 .opening-pose {
   position: absolute;
-  top: 87.5svh;
+  /* Rest on the viewport edge until the walking floor reaches the boot. */
+  top: 100vh;
+  top: min(100dvh, var(--walking-floor, 100dvh));
   left: 0;
   width: min(25.5vw, 42.5svh, 435px);
   height: auto;
@@ -1546,5 +1548,4 @@ footer p {
 .journey:has(.twin-chapter[hidden]) .edge-anchor { position: relative; }
 @media (prefers-reduced-motion:reduce), (forced-colors:active), (max-height:410px), print {
   .edge-anchor { position: relative; }
-  .opening-pose { top: 145px; translate: -11.7% 0; }
 }
