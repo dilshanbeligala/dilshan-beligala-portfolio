@@ -206,3 +206,48 @@ test("navigation is borderless and compact screens retain accessible trail marke
   assert.match(rule(css, ".mobile-menu nav a[aria-current]::after"), /top \/ 100% 50% no-repeat/);
   assert.match(rule(css, ".mobile-menu nav a::before"), /pointer-events:none/);
 });
+
+
+test("fixed header and the road use all available width without overflow-prone offsets", () => {
+  const header = rule(css, ".site-header");
+  assert.match(header, /inset-inline:0;/);
+  assert.match(header, /width:100%;/);
+  assert.match(header, /max-width:none;/);
+  assert.doesNotMatch(header, /left:50%|translateX\(/);
+  assert.match(header, /padding:12px clamp\(16px,2.4vw,40px\)/);
+  assert.match(rule(css, ".site-header::before"), /inset:-7px 0 -8px/);
+  const overrides = [...css.matchAll(/\.site-header\s*\{([^}]*)\}/g)].slice(1);
+  for (const [, block] of overrides) {
+    assert.doesNotMatch(block, /(?:^|[;\n])\s*(?:max-)?width:/);
+  }
+  const nav = rule(css, ".desktop-nav");
+  assert.match(nav, /flex:1 1 auto;/);
+  assert.match(nav, /min-width:0;/);
+  assert.match(nav, /justify-content:space-between/);
+  assert.match(rule(css, ".desktop-nav .trail-route"), /width:100%/);
+  assert.match(rule(theme, ".header-actions"), /flex: none/);
+  assert.match(css, /@media\(width < 1280px\)\s*{\s*\.desktop-nav\s*{\s*display:none/);
+});
+
+test("hero name uses one blue hue and all animated overlays stay in the blue family", () => {
+  const page = read("src/app/page.tsx");
+  assert.match(page, /\{ text: "DILSHAN" \}/);
+  assert.match(page, /\{ text: "BELIGALA\." \}/);
+  assert.doesNotMatch(page, /accents:\s*\[0, 8\]/);
+  assert.match(rule(css, ".name"), /color:var\(--palette-ocean\)/);
+  assert.match(rule(css, ".name-accent"), /color:inherit/);
+  assert.doesNotMatch(css, /\.name>span:nth-child\(2\)\s*{[^}]*color:/);
+  for (const layer of [".glitch-plane-cyan", ".glitch-plane-violet", ".glitch-plane-pixel"]) {
+    assert.match(rule(css, layer), /color:\s*var\(--palette-ocean(?:-ink)?\)/);
+  }
+  contrast("--palette-ocean", "--nav-canvas", 3);
+});
+
+test("the requested decorative phrases are removed from the hero and mobile menu", () => {
+  for (const path of ["src/app/page.tsx", "src/components/hero-stage.tsx", "src/components/site-header.tsx"]) {
+    assert.doesNotMatch(read(path), /INDEPENDENT MIND|CONNECTED WORLD|ENGINEERING × IMAGINATION/i);
+  }
+  assert.doesNotMatch(css, /\.hero-index|\.mobile-menu-caption/);
+  assert.doesNotMatch(theme, /\.mobile-menu-caption/);
+  assert.match(read("src/components/hero-stage.tsx"), /<HolographicPortrait pointer=\{pointer\} \/>/);
+});

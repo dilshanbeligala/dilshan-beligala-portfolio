@@ -111,15 +111,14 @@ button {
   position:fixed;
   z-index:30;
   top:24px;
-  left:50%;
-  transform:translateX(-50%);
-  width:calc(100% - 96px);
-  max-width:1440px;
+  inset-inline:0;
+  width:100%;
+  max-width:none;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:20px;
-  padding:12px 22px;
+  padding:12px clamp(16px,2.4vw,40px);
   border:1px solid transparent;
   background:transparent;
   isolation:isolate;
@@ -129,13 +128,11 @@ button {
 .site-header::before {
   content:"";
   position:absolute;
-  inset:-7px -6px -8px;
+  inset:-7px 0 -8px;
   z-index:-1;
   pointer-events:none;
   background:var(--nav-canvas);
-  mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent),
-    linear-gradient(to bottom,transparent,#000 7px,#000 calc(100% - 8px),transparent);
-  mask-composite:intersect;
+  mask-image:linear-gradient(to bottom,transparent,#000 7px,#000 calc(100% - 8px),transparent);
 }
 .brand {
   display: grid;
@@ -164,7 +161,10 @@ button {
   --trail-gap:25px;
   position:relative;
   display:flex;
+  flex:1 1 auto;
+  min-width:0;
   align-items:flex-start;
+  justify-content:space-between;
   gap:var(--trail-gap);
 }
 .desktop-nav a {
@@ -299,26 +299,13 @@ button {
   perspective:1000px;
   background:var(--background)
 }
-.hero-index {
-  position:absolute;
-  top:140px;
-  right:7%;
-  font:500 var(--type-meta)/1.5 var(--font-geist-mono),monospace;
-  letter-spacing:.08em;
-  color:var(--text-support)
-}
 .hero-content {
   position:relative;
   grid-area:1 / 1;
   z-index:2
 }
-.hero-content>.eyebrow {
-  color:var(--text-support);
-  font-size:var(--type-meta);
-  letter-spacing:.10em;
-  margin:0 0 30px
-}
 .name {
+  color:var(--palette-ocean);
   font-size:min(7.35vw,122px);
   font-weight:550;
   letter-spacing:-.065em;
@@ -328,12 +315,8 @@ button {
 .name>span {
   display:block
 }
-.name>span:nth-child(2) {
-  color:var(--heading-secondary);
-  white-space:nowrap
-}
 .name-accent {
-  color:var(--cyan)
+  color:inherit
 }
 .glitch-line {
   position: relative;
@@ -351,15 +334,15 @@ button {
   content: attr(data-ink);
 }
 .glitch-plane-cyan {
-  color: var(--cyan);
+  color: var(--palette-ocean);
   clip-path: inset(23% calc(100% - var(--slice-right, 0px)) 49% var(--slice-left, 0px));
 }
 .glitch-plane-violet {
-  color: var(--glitch-violet);
+  color: var(--palette-ocean-ink);
   clip-path: inset(57% calc(100% - var(--slice-right, 0px)) 20% var(--slice-left, 0px));
 }
 .glitch-plane-pixel {
-  color: var(--accent-highlight);
+  color: var(--palette-ocean);
   clip-path: inset(47% calc(100% - var(--slice-right, 0px) + 2px) 49% calc(var(--slice-left, 0px) + 3px));
 }
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
@@ -735,7 +718,6 @@ footer p {
   position:relative;
   display:flex;
   flex-direction:column;
-  margin-bottom:30px
 }
 /* Each compact-menu waypoint gets its own road segment for consistent progress. */
 .mobile-menu nav a::after {
@@ -812,9 +794,6 @@ footer p {
   border-color:var(--nav-on-accent);
   outline:2px solid var(--map-location-ink);
   outline-offset:2px;
-}
-.mobile-menu .mobile-menu-caption {
-  color:var(--nav-accent-ink);
 }
 .no-script-nav a:hover,.no-script-nav a:focus-visible {
   color:var(--nav-accent-ink);
@@ -906,7 +885,6 @@ footer p {
     --trail-gap:17px;
   }
   .site-header {
-    width:calc(100% - 64px);
     padding-inline:17px
   }
   .hero {
@@ -972,7 +950,6 @@ footer p {
   }
   .site-header {
     top:14px;
-    width:calc(100% - 32px);
     padding:8px 10px;
     gap:8px;
 
@@ -1014,9 +991,6 @@ footer p {
   }
   .linkedin {
     margin-top:22px
-  }
-  .hero-index {
-    display:none
   }
   .hologram-container {
     position:relative;
@@ -1132,13 +1106,9 @@ footer p {
     font-size:24px;
     padding-block:17px
   }
-  .mobile-menu>.eyebrow {
-    font-size:8px
-  }
 }
 @media(max-width:420px) {
   .site-header {
-    width:calc(100% - 20px);
     padding-inline:8px;
     gap:6px
   }

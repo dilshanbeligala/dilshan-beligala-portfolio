@@ -78,7 +78,6 @@ export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
         // Restore page scrolling before the browser follows the fragment.
         flushSync(() => setOpen(false));
       }}><span>{String(index + 1).padStart(2, "0")}</span>{item.label}<ArrowUpRight size={21} /></a>)}</nav>
-      <p className="eyebrow mobile-menu-caption">ENGINEERING × IMAGINATION</p>
     </dialog>
   </>;
 }

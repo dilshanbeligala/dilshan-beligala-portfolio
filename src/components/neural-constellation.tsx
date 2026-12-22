@@ -14,7 +14,7 @@ const nativeCursor = "input, textarea, select, label, [contenteditable]:not([con
 const protectedBlocks = [
   "a", "button", "input", "textarea", "select", "label", "img", "video",
   ".portrait-instructions", ".engineering-stat", ".home-project-card",
-  ".about-project", ".about-hero-stats", ".tags", ".hero-index", ".hero-bottom", ".site-header",
+  ".about-project", ".about-hero-stats", ".tags", ".hero-bottom", ".site-header",
 ].join(", ");
 
 export function NeuralConstellation() {
