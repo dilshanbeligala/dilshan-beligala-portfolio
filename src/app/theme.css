@@ -133,6 +133,6 @@ body:has(.hologram-visual:hover) .white-pointer {
   .header-actions { margin-left: auto; }
 }
 @media (1280px <= width < 1370px) {
-  .desktop-nav { gap: 13px; }
+  .desktop-nav { --trail-gap: 13px; }
   .site-header { gap: 12px; }
 }
