@@ -1477,7 +1477,7 @@ footer p {
   left: 0;
   width: min(24vw, 40svh, 410px);
   height: auto;
-  translate: -11.4% -99.3%;
+  translate: -2.2% -98.9%;
   user-select: none;
 }
 .journey:has(.twin-chapter[data-walking]) .edge-anchor { visibility: hidden; }
@@ -1497,5 +1497,5 @@ footer p {
 .journey:has(.twin-chapter[hidden]) .edge-anchor { position: relative; }
 @media (prefers-reduced-motion:reduce), (forced-colors:active), (max-height:410px), print {
   .edge-anchor { position: relative; }
-  .opening-pose { top: 145px; translate: -11.4% 0; }
+  .opening-pose { top: 145px; translate: -2.2% 0; }
 }

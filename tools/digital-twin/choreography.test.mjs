@@ -118,3 +118,19 @@ test("second panel starts at the left edge and walks toward center",()=>{
   assert.ok(chapterAt(m.progress).x>.11);
   assert.equal(chapterAt(.2).x,.5);
 });
+
+test("both directions use eight distinct walking poses with a stable hip anchor", () => {
+  for (const facing of [1, -1]) {
+    const selected = new Set();
+    for (let i = 0; i < 8; i++) {
+      const m = { ...startMotion(.5), facing, phase: i / 8, effort: 1 };
+      const { frame, mirror } = characterAt(m);
+      assert.equal(mirror, facing === -1);
+      selected.add(frame);
+      const [sheet, left, , pivot] = frames[frame];
+      assert.equal(sheet, 1);
+      assert.equal(pivot - left, 167);
+    }
+    assert.equal(selected.size, 8);
+  }
+});

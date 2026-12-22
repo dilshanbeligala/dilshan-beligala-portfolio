@@ -28,7 +28,7 @@ export default function Home() {
       <div className="journey">
         {process.env.DIGITAL_TWIN_ENABLED !== "false" && (
           <div className="edge-anchor" aria-hidden="true">
-            <Image className="opening-pose" src="/character/lean.webp" alt="" width={640} height={960} unoptimized loading="eager" draggable={false} />
+            <Image className="opening-pose" src="/character/explorer-lean.webp" alt="" width={640} height={960} unoptimized loading="eager" draggable={false} />
           </div>
         )}
       <HeroStage>

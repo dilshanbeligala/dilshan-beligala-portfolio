@@ -1,39 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { advance, characterAt, chapterAt, frames, figureScale, startMotion } from "@/lib/digital-twin/choreography";
+import { advance, atlases, characterAt, chapterAt, frames, figureScale, startMotion } from "@/lib/digital-twin/choreography";
 import "./digital-twin.css";
-
-// Remove only the near-white area connected to the edge of the studio set.
-// Enclosed details such as the white shirt stay opaque.
-function prepare(image: HTMLImageElement) {
-  const sheet = document.createElement("canvas");
-  const w = sheet.width = image.naturalWidth;
-  const h = sheet.height = image.naturalHeight;
-  const ctx = sheet.getContext("2d");
-  if (!ctx) throw new Error("Canvas unavailable");
-  ctx.drawImage(image, 0, 0);
-  const pixels = ctx.getImageData(0, 0, w, h);
-  const data = pixels.data;
-  const stack = new Int32Array(w * h);
-  let count = 0;
-  function visit(i: number) {
-    const k = i * 4;
-    if (!data[k+3] || Math.min(data[k], data[k+1], data[k+2]) < 234) return;
-    data[k+3] = 0;
-    stack[count++] = i;
-  }
-  visit(0);
-  while (count) {
-    const i = stack[--count];
-    if (i % w) visit(i - 1);
-    if (i % w < w - 1) visit(i + 1);
-    if (i >= w) visit(i - w);
-    if (i < w * (h - 1)) visit(i + w);
-  }
-  ctx.putImageData(pixels, 0, 0);
-  return sheet;
-}
 
 export function DigitalTwin() {
   const container = useRef<HTMLElement>(null);
@@ -49,15 +18,16 @@ export function DigitalTwin() {
     if (!ctx || network.connection?.saveData) return;
     const controller = new AbortController();
     const { signal } = controller;
-    let sprites: HTMLCanvasElement[] = [];
+    let sprites: HTMLImageElement[] = [];
     let raf = 0;
     let active = false;
     let loading = false;
+    let failed = false;
     let motion: ReturnType<typeof startMotion> | undefined;
     let previousTime = 0;
     const draw = (now: number) => {
       raf = 0;
-      if (!active || !sprites.length || reduced.matches) return;
+      if (!active || !sprites.length || reduced.matches || document.hidden) return;
       const rect = section.getBoundingClientRect();
       const w = panel.clientWidth, h = panel.clientHeight;
       if (!w || !h) return;
@@ -78,7 +48,10 @@ export function DigitalTwin() {
       const [index, left, width, pivot, top, sole] = frames[pose.frame];
       const startHeight = Math.min(.24*w, .4*h, 410) * 1.47;
       const height = startHeight + (pose.height*h - startHeight) * pose.approach;
-      const scale = figureScale({ ...pose, height: height/h }, w, h);
+      // The hips rise slightly as the planted leg passes under the body.
+      // Keep the planted sole on the same floor through the weight transfer.
+      const rise = .012 * motion.effort * Math.sin(2 * Math.PI * motion.phase) ** 2;
+      const scale = figureScale({ ...pose, height: height * (1 + rise) / h }, w, h);
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const pixels = Math.round(width * scale * ratio);
       const rows = Math.round((sole - top + 12) * scale * ratio);
@@ -107,28 +80,39 @@ export function DigitalTwin() {
       if (loading || reduced.matches || signal.aborted) return;
       loading = true;
       try {
-        const images = await Promise.all(["dilshan", "stride", "turn"].map(async name => {
+        const images = await Promise.all(atlases.map(async name => {
           const img = new Image();
           img.src = "/character/" + name + ".webp";
           await img.decode();
           return img;
         }));
         if (signal.aborted) return;
-        sprites = images.map(prepare);
-
+        sprites = images;
         schedule();
       } catch {
+        if (signal.aborted) return;
+        failed = true;
         section.hidden = true;
+        section.removeAttribute("data-walking");
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
-      if (!active) motion = undefined;
+      if (!active) {
+        motion = undefined;
+        previousTime = 0;
+      }
       if (active) { void load(); schedule(); }
       else if (entry.boundingClientRect.top > 0) section.removeAttribute("data-walking");
     }, { rootMargin: "500px 0px" });
     const refresh = () => {
-      section.hidden = reduced.matches;
+      section.hidden = reduced.matches || failed;
+      if (section.hidden) {
+        section.removeAttribute("data-walking");
+        canvas.hidden = true;
+        motion = undefined;
+        previousTime = 0;
+      }
       if (!reduced.matches && active) { void load(); schedule(); }
     };
     refresh();
