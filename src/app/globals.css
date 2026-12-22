@@ -110,7 +110,7 @@ button {
   align-items:center;
   justify-content:space-between;
   gap:20px;
-  padding:17px 22px;
+  padding:12px 22px;
   border:1px solid transparent;
   background:transparent;
   isolation:isolate;
@@ -153,7 +153,14 @@ button {
 }
 .desktop-nav {
   --trail-gap:25px;
-  --trail-dashes:repeating-linear-gradient(90deg,var(--nav-control) 0 4px,transparent 4px 8px);
+  --trail-rest:var(--nav-control);
+  /* Local vector masks: a broad curved road with a fine dashed centreline.
+     They scale to the width of each real link without additional JS or assets. */
+  --trail-crest:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.1%22%20stroke-dasharray%3D%223%204%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
+  --trail-valley:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.1%22%20stroke-dasharray%3D%223%204%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
+  --trail-start:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.1%22%20stroke-dasharray%3D%223%204%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
+  --trail-end-crest:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.1%22%20stroke-dasharray%3D%223%204%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
+  --trail-end-valley:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.1%22%20stroke-dasharray%3D%223%204%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
   display:flex;
   align-items:center;
   gap:var(--trail-gap);
@@ -162,27 +169,41 @@ button {
   position:relative;
   display:inline-flex;
   align-items:center;
-  min-height:44px;
+  min-height:66px;
+  --trail-mask:var(--trail-crest);
+  --waypoint-y:6px;
   font-size:var(--type-label);
   font-weight:550;
   line-height:1.4;
   color:var(--nav-ink);
   white-space:nowrap;
-  padding-block:5px 20px;
+  padding-block:3px 36px;
   transition:color .2s;
 }
+.desktop-nav a:nth-child(even) {
+  --trail-mask:var(--trail-valley);
+  --waypoint-y:22px;
+}
+.desktop-nav a:first-child { --trail-mask:var(--trail-start); }
+.desktop-nav a:last-child { --trail-mask:var(--trail-end-crest); }
+.desktop-nav a:last-child:nth-child(even) { --trail-mask:var(--trail-end-valley); }
 .desktop-nav a:is(:hover,:focus-visible,[aria-current="location"]) {
   color:var(--nav-accent-ink);
 }
-/* Each link owns its part of the horizontal trail, so varying label widths
-   and the existing responsive navigation gaps never detach the waypoints. */
+/* Bézier segments alternate between a crest and a valley. Every segment
+   joins its neighbour at the same height and horizontal tangent, with the
+   real waypoint precisely at its middle. A half-pixel overlap hides seams. */
 .desktop-nav a::before {
   content:"";
   position:absolute;
-  inset-inline:calc(var(--trail-gap) / -2);
-  bottom:8px;
-  height:2px;
-  background:var(--trail-dashes);
+  inset-inline:calc(var(--trail-gap) / -2 - .5px);
+  bottom:5px;
+  height:28px;
+  background:var(--trail-rest);
+  mask-image:var(--trail-mask);
+  mask-repeat:no-repeat;
+  mask-size:100% 100%;
+  mask-mode:luminance;
   pointer-events:none;
 }
 .desktop-nav a:first-child::before { inset-inline-start:50%; }
@@ -190,7 +211,7 @@ button {
 .desktop-nav a::after {
   content:"";
   position:absolute;
-  bottom:4px;
+  bottom:calc(28px - var(--waypoint-y));
   left:50%;
   width:10px;
   height:10px;
@@ -209,9 +230,9 @@ button {
   border-color:var(--nav-accent);
 }
 .desktop-nav a[aria-current="location"]::before {
-  background:linear-gradient(90deg,var(--nav-accent) 50%,transparent 50%),var(--trail-dashes);
+  background:linear-gradient(90deg,var(--nav-accent) 50%,var(--trail-rest) 50%);
 }
-.desktop-nav a:first-child[aria-current="location"]::before { background:var(--trail-dashes); }
+.desktop-nav a:first-child[aria-current="location"]::before { background:var(--trail-rest); }
 .desktop-nav a:last-child[aria-current="location"]::before { background:var(--nav-accent); }
 .desktop-nav a[aria-current="location"]::after {
   background:var(--nav-accent);
@@ -878,9 +899,13 @@ footer p {
     content:"";
     position:absolute;
     inset-inline:14px;
-    bottom:1px;
-    height:2px;
-    background:repeating-linear-gradient(90deg,var(--nav-control) 0 4px,transparent 4px 8px);
+    bottom:-3px;
+    height:12px;
+    background:var(--nav-control);
+    mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C8%206%2010%202.5%2018%202.5%20S28%209.5%2036%209.5%20S46%202.5%2054%202.5%20S64%209.5%2072%209.5%20S82%202.5%2090%202.5%20Q96%202.5%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%206%20C8%206%2010%202.5%2018%202.5%20S28%209.5%2036%209.5%20S46%202.5%2054%202.5%20S64%209.5%2072%209.5%20S82%202.5%2090%202.5%20Q96%202.5%20100%206%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%220.6%22%20stroke-dasharray%3D%223%204%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
+    mask-repeat:no-repeat;
+    mask-size:100% 100%;
+    mask-mode:luminance;
     pointer-events:none;
   }
   .menu-toggle {

@@ -75,18 +75,53 @@ test("the active waypoint is clear without relying on color alone", () => {
   assert.match(css, /@media \(forced-colors: active\)\s*{[\s\S]*?\.desktop-nav a\.active,\.mobile-menu nav a\[aria-current\]\s*{\s*text-decoration:underline/);
 });
 
-test("the horizontal route is connected to actual navigation waypoints", () => {
+function vectorMask(name) {
+  const value = tokens(rule(css, ".desktop-nav"))[name];
+  assert.ok(value, name);
+  const encoded = /^url\("data:image\/svg\+xml,(.*)"\)$/.exec(value);
+  assert.ok(encoded, name);
+  const svg = decodeURIComponent(encoded[1]);
+  assert.match(svg, /viewBox="0 0 100 28"/);
+  assert.match(svg, /stroke="white" stroke-width="6\.5"/);
+  assert.match(svg, /stroke="black"[^>]*stroke-dasharray="3 4"/);
+  const path = /<path d="([^"]+)"/.exec(svg)?.[1];
+  assert.ok(path, name);
+  return path.match(/-?\d+(?:\.\d+)?/g).map(Number);
+}
+
+test("curved road segments connect continuously and align with the real waypoints", () => {
   const trail = rule(css, ".desktop-nav a::before");
   assert.match(rule(css, ".desktop-nav"), /gap:var\(--trail-gap\)/);
-  assert.match(trail, /inset-inline:calc\(var\(--trail-gap\) \/ -2\)/);
-  assert.match(trail, /background:var\(--trail-dashes\)/);
+  assert.match(trail, /inset-inline:calc\(var\(--trail-gap\) \/ -2 - \.5px\)/);
+  assert.match(trail, /mask-image:var\(--trail-mask\)/);
+  assert.match(trail, /mask-mode:luminance/);
+  assert.match(trail, /height:28px/);
   assert.match(trail, /pointer-events:none/);
+  assert.match(rule(css, ".desktop-nav a::after"), /bottom:calc\(28px - var\(--waypoint-y\)\)/);
   assert.match(rule(css, ".desktop-nav a::after"), /left:50%/);
+  assert.match(rule(css, ".desktop-nav a"), /--waypoint-y:6px/);
+  assert.match(rule(css, ".desktop-nav a:nth-child(even)"), /--waypoint-y:22px/);
   assert.match(rule(css, ".desktop-nav a:first-child::before"), /inset-inline-start:50%/);
   assert.match(rule(css, ".desktop-nav a:last-child::before"), /inset-inline-end:50%/);
   assert.match(rule(css, '.desktop-nav a:has(~ a[aria-current="location"])::before'), /background:var\(--nav-accent\)/);
-  assert.match(rule(css, '.desktop-nav a[aria-current="location"]::before'), /var\(--nav-accent\) 50%/);
+  assert.match(rule(css, '.desktop-nav a[aria-current="location"]::before'), /var\(--nav-accent\) 50%,var\(--trail-rest\) 50%/);
   assert.match(theme, /\.desktop-nav\s*{\s*--trail-gap: 13px;/);
+
+  const crest = vectorMask("--trail-crest");
+  const valley = vectorMask("--trail-valley");
+  for (const path of [crest, valley]) {
+    assert.deepEqual(path.slice(0, 2), [0, 14]);
+    assert.deepEqual(path.slice(-2), [100, 14]);
+    assert.equal(path[3], 14, "horizontal starting tangent");
+    assert.equal(path.at(-3), 14, "horizontal ending tangent");
+  }
+  assert.deepEqual(crest.slice(6, 8), [50, 6]);
+  assert.deepEqual(valley.slice(6, 8), [50, 22]);
+  assert.deepEqual(vectorMask("--trail-start").slice(0, 2), [0, 6]);
+  assert.deepEqual(vectorMask("--trail-start").slice(-2), [100, 14]);
+  assert.deepEqual(vectorMask("--trail-end-crest").slice(0, 2), [0, 14]);
+  assert.deepEqual(vectorMask("--trail-end-crest").slice(-2), [100, 6]);
+  assert.deepEqual(vectorMask("--trail-end-valley").slice(-2), [100, 22]);
 });
 
 test("navigation is borderless and compact screens retain accessible trail markers", () => {
@@ -95,7 +130,7 @@ test("navigation is borderless and compact screens retain accessible trail marke
   assert.match(header, /border:1px solid transparent;/);
   assert.doesNotMatch(header, /clip-path|--ridge-shape/);
   assert.match(rule(css, ".site-header::before"), /pointer-events:none/);
-  assert.match(css, /@media\(width < 1280px\)\s*{[\s\S]*?\.site-header::after\s*{[\s\S]*?repeating-linear-gradient/);
+  assert.match(css, /@media\(width < 1280px\)\s*{[\s\S]*?\.site-header::after\s*{[\s\S]*?mask-image:url\("data:image\/svg\+xml,/);
   assert.match(rule(css, ".mobile-menu nav::before"), /repeating-linear-gradient\(180deg/);
   assert.match(rule(css, ".mobile-menu nav a::before"), /pointer-events:none/);
 });
