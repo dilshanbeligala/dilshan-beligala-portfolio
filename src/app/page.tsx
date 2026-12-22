@@ -17,7 +17,7 @@ import { portfolio, professionalTitle } from "@/lib/portfolio";
 
 const heroName = [
   { text: "DILSHAN" },
-  { text: "BELIGALA.", accents: [0, 8] },
+  { text: "BELIGALA." },
 ] as const;
 
 export default function Home() {
@@ -28,12 +28,14 @@ export default function Home() {
       <div className="journey">
         {process.env.DIGITAL_TWIN_ENABLED !== "false" && (
           <div className="edge-anchor" aria-hidden="true">
-            <Image className="opening-pose" src="/character/lean.webp" alt="" width={640} height={960} unoptimized loading="eager" draggable={false} />
+            <span className="opening-pose">
+              <Image className="opening-portrait" src="/character/explorer-greeting.webp" alt=""
+                width={768} height={1152} unoptimized loading="eager" draggable={false} />
+            </span>
           </div>
         )}
       <HeroStage>
         <div className="hero-content">
-          <p className="eyebrow entrance"><span className="status-dot" /> ENGINEERING × IMAGINATION</p>
           <GlitchTypography lines={heroName} label="Dilshan Beligala." />
           <p className="role entrance">{professionalTitle.toUpperCase()} <span className="role-separator">/</span> <span className="role-title">CREATIVE THINKER</span></p>
           <h2 className="hero-message entrance">Engineering intelligent digital experiences.</h2>

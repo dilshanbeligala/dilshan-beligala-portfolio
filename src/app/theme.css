@@ -127,8 +127,7 @@ body:has(.hologram-visual:hover) .white-pointer {
   --cursor-halo: #ffffff23;
 }
 
-.header-actions { display: flex; align-items: center; }
-.mobile-menu-caption { margin-top: 14px; }
+.header-actions { display: flex; align-items: center; flex: none; }
 @media (width < 1280px) {
   .header-actions { margin-left: auto; }
 }

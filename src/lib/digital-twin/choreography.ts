@@ -4,21 +4,21 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-// [sheet, left edge, width, horizontal pivot, top, sole] in source pixels.
+// Transparent atlases. [sheet, left edge, width, hip pivot, crown, planted sole] in pixels.
+export const atlases = ["explorer-turn", "explorer-walk"] as const;
 export const frames = [
-  [0, 48, 470, 290, 12, 924],
-  [0, 555, 535, 800, 11, 914],
-  [0, 1110, 460, 1310, 12, 923],
-  [1, 50, 475, 265, 24, 703],
-  [1, 540, 290, 686, 24, 702],
-  [1, 950, 255, 1084, 24, 702],
-  [1, 1350, 295, 1480, 24, 703],
-  [1, 1720, 420, 1883, 29, 704],
-  [2, 150, 225, 260, 24, 705],
-  [2, 530, 280, 665, 24, 703],
-  [2, 930, 290, 1070, 24, 706],
-  [2, 1280, 455, 1500, 24, 705],
-  [2, 1780, 280, 1888, 24, 704],
+  [0, 100, 330, 266, 19, 873], // front
+  [1, 0, 360, 167, 17, 579],
+  [1, 360, 360, 527, 17, 578],
+  [1, 720, 360, 887, 18, 577],
+  [1, 1080, 360, 1247, 18, 578],
+  [1, 0, 360, 167, 619, 1182],
+  [1, 360, 360, 527, 620, 1181],
+  [1, 720, 360, 887, 620, 1182],
+  [0, 1310, 330, 1511, 20, 873], // planted profile
+  [0, 888, 340, 1090, 20, 874],
+  [0, 480, 350, 677, 19, 874],
+  [1, 1080, 360, 1247, 620, 1182],
 ] as const;
 
 export function chapterAt(progress: number, narrow = false) {
@@ -128,7 +128,7 @@ export function advance(m: Motion, target: number, seconds: number, w: number, h
 
 // Contact, compression, passing and swing, then the opposite leg.
 // The forward order is identical in both directions.
-const cycle = [3, 4, 5, 12, 7, 11, 5, 6, 1, 3] as const;
+const cycle = [1, 6, 3, 4, 5, 2, 7, 11] as const;
 
 export function characterAt(m: Motion) {
   const angle = Math.abs(m.facing);

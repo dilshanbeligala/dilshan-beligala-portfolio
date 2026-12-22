@@ -26,7 +26,6 @@ export function HeroStage({ children }: { children: ReactNode }) {
     pointer.current.x = Math.max(-1, Math.min(1, (px / rect.width - .5) * 2));
     pointer.current.y = Math.max(-1, Math.min(1, (.5 - py / rect.height) * 2));
   }} onPointerLeave={() => { pointer.current.x = 0; pointer.current.y = 0; }}>
-    <div className="hero-index" aria-hidden="true">INDEPENDENT MIND. CONNECTED WORLD.</div>
     <div className="hologram-container"><HolographicPortrait pointer={pointer} /></div>
     {children}
   </section>;
