@@ -1,59 +1,97 @@
+/* Alpine Porcelain — shared foundation for engineering and hiking. */
 :root {
   color-scheme: light;
-  --background: #F8F7F4;
-  --surface: #fff;
-  --foreground: #17191C;
-  --muted: #626970;
-  --text-support: #454A50;
-  --accent: #006D77;
-  --accent-secondary: #6243a9;
-  --border: #DEDEDA;
-  --foreground-subtle: #626970;
-  --foreground-accent: #00616A;
-  --heading-secondary: #454A50;
-  --accent-highlight: #164d78;
-  --surface-glass: #fff;
-  --surface-overlay: #273c5675;
-  --surface-dialog: #fff;
-  --surface-soft: #F0EFEB;
-  --surface-hover: #E8E7E2;
-  --surface-subtle: #F0EFEB;
-  --surface-elevated: #fff;
-  --surface-panel: #fff;
-  --surface-panel-end: #F8F7F4;
-  --surface-violet: #f2edf9;
-  --surface-accent: #E7F0EF;
-  --ambient-hero: #F8F7F4;
+
+  /* Brand palette. Sage and stone are decorative, not text colors. */
+  --palette-porcelain: #F8F7F4;
+  --palette-white: #FFFFFF;
+  --palette-navy: #162632;
+  --palette-ocean: #197992;
+  --palette-forest: #41634F;
+  --palette-sage: #A9B6A0;
+  --palette-stone: #D9D2C5;
+  --palette-muted: #64716F;
+
+  /* Darker companions maintain contrast on tinted and hovered surfaces. */
+  --palette-ocean-ink: #146177;
+  --palette-forest-ink: #304D3C;
+  --palette-secondary-ink: #465650;
+  --palette-subtle-ink: #596860;
+  --palette-control: #737D73;
+
+  --background: var(--palette-porcelain);
+  --surface: var(--palette-white);
+  --foreground: var(--palette-navy);
+  --muted: var(--palette-muted);
+  --text-support: var(--palette-secondary-ink);
+  --accent: var(--palette-ocean);
+  --accent-secondary: var(--palette-forest);
+  --border: var(--palette-stone);
+  --foreground-subtle: var(--palette-subtle-ink);
+  --foreground-accent: var(--palette-ocean-ink);
+  --heading-secondary: var(--palette-forest);
+  --accent-highlight: var(--palette-ocean-ink);
+  --surface-glass: var(--surface);
+  --surface-overlay: #16263275;
+  --surface-dialog: var(--surface);
+  --surface-soft: #F1F0EB;
+  --surface-hover: #E8E9E2;
+  --surface-subtle: #F1F0EB;
+  --surface-elevated: var(--surface);
+  --surface-panel: var(--surface);
+  --surface-panel-end: var(--background);
+  /* Existing violet token names are retained for component compatibility. */
+  --surface-violet: #E8EEE8;
+  --surface-accent: #E8F0F2;
+  --surface-trail: #E8EEE8;
+  --ambient-hero: var(--background);
   --ambient-blue: transparent;
   --ambient-violet: transparent;
   --ambient-faint: transparent;
-  --ambient-stage: #bed9ef5e;
-  --primary: #006D77;
-  --primary-hover: #00555D;
-  --primary-ink: #fff;
+  --ambient-stage: #19799216;
+  --primary: var(--palette-ocean);
+  --primary-hover: var(--palette-ocean-ink);
+  --primary-ink: var(--palette-white);
   --primary-shine: #ffffff30;
-  --border-control: #858984;
-  --border-strong: #858984;
-  --border-accent: #006D77;
-  --grid-ink: #54799914;
-  --glow-accent: #12759b26;
-  --glow-soft: #3888ab19;
-  --shadow: #25231D14;
-  --shadow-dialog: #142b4260;
-  --stat-accent: #486800;
-  --stat-border: #b4c3d3;
-  --stat-label: #454A50;
-  --glitch-violet: #6545ad;
-  --cursor-stroke: #132c46;
-  --cursor-halo: #102f4b20;
-  --code-teal: #285b78;
-  --code-violet: #654991;
-  --code-muted: #546b89;
-  --code-light-teal: #9bcde949;
-  --code-light-violet: #b9a3e650;
+  --border-control: var(--palette-control);
+  --border-strong: var(--palette-control);
+  --border-accent: var(--accent);
+  --grid-ink: #41634F14;
+  --glow-accent: #19799226;
+  --glow-soft: #19799219;
+  --shadow: #16263214;
+  --shadow-dialog: #16263260;
+  --stat-accent: var(--palette-forest);
+  --stat-border: var(--palette-sage);
+  --stat-label: var(--text-support);
+  --glitch-violet: var(--palette-forest);
+  --cursor-stroke: var(--palette-navy);
+  --cursor-halo: #16263220;
+  --code-teal: var(--palette-ocean-ink);
+  --code-violet: var(--palette-forest);
+  --code-muted: var(--palette-subtle-ink);
+  --code-light-teal: #19799224;
+  --code-light-violet: #A9B6A050;
   --focus-ring: var(--accent);
   --selection-background: var(--primary);
   --selection-foreground: var(--primary-ink);
+}
+
+/* Apply to future hiking sections (or a hiking page) without changing the
+   shared neutral surfaces or the independent hologram palette. */
+[data-journey="hiking"] {
+  --accent: var(--palette-forest);
+  --cyan: var(--accent);
+  --foreground-accent: var(--palette-forest-ink);
+  --accent-highlight: var(--palette-forest-ink);
+  --surface-accent: var(--surface-trail);
+  --primary: var(--palette-forest);
+  --primary-hover: var(--palette-forest-ink);
+  --border-accent: var(--accent);
+  --focus-ring: var(--accent);
+  --selection-background: var(--primary);
+  --glow-accent: #41634F26;
+  --glow-soft: #41634F19;
 }
 
 /* The portrait owns its original night palette, including during first paint. */

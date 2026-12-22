@@ -355,7 +355,7 @@ button {
   box-shadow:0 0 28px var(--glow-soft)
 }
 .button-secondary {
-  border:1px solid var(--border);
+  border:1px solid var(--border-control);
   background:var(--surface-soft)
 }
 .button-secondary:hover {
@@ -379,7 +379,7 @@ button {
   margin-top:26px
 }
 .linkedin:hover {
-  color:var(--cyan)
+  color:var(--foreground-accent)
 }
 .linkedin-mark {
   font-weight:600;
@@ -620,7 +620,7 @@ footer p {
 }
 .footer-brand {
   font-size:18px;
-  color:var(--cyan);
+  color:var(--foreground-accent);
   font-weight:500
 }
 .footer-brand span {
