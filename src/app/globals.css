@@ -86,27 +86,6 @@ button {
   display:inline-block;
   flex-shrink:0
 }
-/* Trail-inspired navigation, scoped to the shared header and mobile menu. */
-.site-header,
-.mobile-menu {
-  --nav-canvas: var(--palette-porcelain);
-  --nav-ink: var(--palette-navy);
-  --nav-accent: var(--palette-forest);
-  --nav-accent-ink: var(--palette-forest-ink);
-  --nav-tint: var(--surface-trail);
-  --nav-on-accent: var(--palette-white);
-  --nav-rule: var(--palette-stone);
-  --nav-control: var(--palette-control);
-  /* Cartographic route colors are local to navigation, not the page theme. */
-  --map-travelled-edge: var(--palette-forest-ink);
-  --map-travelled-fill: var(--palette-forest);
-  --map-travelled-marking: var(--palette-white);
-  --map-ahead-edge: #795B2B;
-  --map-ahead-fill: #F2D99B;
-  --map-ahead-marking: var(--map-ahead-edge);
-  --map-location: var(--palette-ocean);
-  --map-location-ink: var(--palette-ocean-ink);
-}
 .site-header {
   position:fixed;
   z-index:30;
@@ -119,201 +98,89 @@ button {
   align-items:center;
   justify-content:space-between;
   gap:20px;
-  padding:12px 22px;
-  border:1px solid transparent;
-  background:transparent;
-  isolation:isolate;
-}
-/* A borderless, feathered canvas preserves readability above scrolling content.
-   The route itself comes from the real links, not from a clipped container. */
-.site-header::before {
-  content:"";
-  position:absolute;
-  inset:-7px -6px -8px;
-  z-index:-1;
-  pointer-events:none;
-  background:var(--nav-canvas);
-  mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent),
-    linear-gradient(to bottom,transparent,#000 7px,#000 calc(100% - 8px),transparent);
-  mask-composite:intersect;
+  padding:17px 22px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(18px);
+  box-shadow:0 8px 35px var(--shadow);
 }
 .brand {
-  display: grid;
-  flex: none;
-  justify-items: center;
-  gap: 4px;
-  min-height: 44px;
-  align-content: center;
-}
-.brand-signature {
-  width: 184px;
-  height: 37px;
-  object-fit: cover;
-  object-position: 50% 61%;
-  mix-blend-mode:multiply;
-}
-.brand-role {
-  font-size: .6875rem;
-  font-weight: 500;
-  letter-spacing: .055em;
-  line-height: 1.25;
-  color: var(--nav-accent-ink);
-  white-space: nowrap;
-}
-.desktop-nav {
-  --trail-gap:25px;
-  /* Three matching vector masks draw road casing, pavement and lane markings.
-     Each scales to the actual link width without a map SDK or network request. */
-  --trail-crest-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-crest-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-crest-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C18%2014%2023%206%2050%206%20C69%206%2078%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-valley-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-valley-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-valley-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C20%2014%2032%2022%2050%2022%20C77%2022%2082%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-start-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-start-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-start-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C28%206%2060%2014%20100%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-crest-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-crest-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-crest-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%206%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-valley-edge:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%229.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-valley-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --trail-end-valley-marking:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2028%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%2014%2060%2022%20100%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20stroke-dasharray%3D%224%205%22%2F%3E%3C%2Fsvg%3E");
   display:flex;
   align-items:center;
-  gap:var(--trail-gap);
+  gap:12px
+}
+.monogram {
+  position:relative;
+  font-size:34px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:-7px;
+  padding-right:8px
+}
+.monogram span {
+  color:var(--cyan)
+}
+.monogram i {
+  position:absolute;
+  left:1px;
+  bottom:-3px;
+  width:30px;
+  height:1px;
+  background:linear-gradient(90deg,var(--cyan),transparent);
+  transition:width .3s
+}
+.brand:hover .monogram i {
+  width:40px
+}
+.brand-name {
+  font-size:var(--type-action);
+  font-weight:600;
+  line-height:1.3;
+  white-space:nowrap
+}
+.brand-name>span {
+  display:block;
+  margin-top:3px;
+  font-size:var(--type-meta);
+  font-weight:500;
+  letter-spacing:.055em;
+  color:var(--text-support)
+}
+.desktop-nav {
+  display:flex;
+  align-items:center;
+  gap:25px
 }
 .desktop-nav a {
   position:relative;
-  display:inline-flex;
-  align-items:center;
-  min-height:66px;
-  --road-edge-mask:var(--trail-crest-edge);
-  --road-fill-mask:var(--trail-crest-fill);
-  --road-marking-mask:var(--trail-crest-marking);
-  --road-edge:var(--map-ahead-edge);
-  --road-fill:var(--map-ahead-fill);
-  --road-marking:var(--map-ahead-marking);
-  --waypoint-y:6px;
   font-size:var(--type-label);
   font-weight:550;
-  line-height:1.4;
-  color:var(--nav-ink);
+  color:var(--text-support);
   white-space:nowrap;
-  padding-block:3px 36px;
-  transition:color .2s;
+  padding-block:10px;
+  transition:color .2s
 }
-.desktop-nav a:nth-child(even) {
-  --road-edge-mask:var(--trail-valley-edge);
-  --road-fill-mask:var(--trail-valley-fill);
-  --road-marking-mask:var(--trail-valley-marking);
-  --waypoint-y:22px;
+.desktop-nav a:hover,.desktop-nav a:focus-visible,.desktop-nav a.active {
+  color:var(--foreground)
 }
-.desktop-nav a:first-child {
-  --road-edge-mask:var(--trail-start-edge);
-  --road-fill-mask:var(--trail-start-fill);
-  --road-marking-mask:var(--trail-start-marking);
-}
-.desktop-nav a:last-child {
-  --road-edge-mask:var(--trail-end-crest-edge);
-  --road-fill-mask:var(--trail-end-crest-fill);
-  --road-marking-mask:var(--trail-end-crest-marking);
-}
-.desktop-nav a:last-child:nth-child(even) {
-  --road-edge-mask:var(--trail-end-valley-edge);
-  --road-fill-mask:var(--trail-end-valley-fill);
-  --road-marking-mask:var(--trail-end-valley-marking);
-}
-.desktop-nav a:is(:hover,:focus-visible,[aria-current="location"]) {
-  color:var(--map-location-ink);
-}
-.desktop-nav a[aria-current="location"] {
-  text-decoration:underline;
-  text-underline-offset:.24em;
-  text-decoration-thickness:1px;
-}
-/* All three layers share the real waypoint's centre and the same Bézier
-   tangent at adjacent segments. The half-pixel overlap prevents seam gaps. */
-.desktop-nav .trail-road {
-  position:absolute;
-  inset-inline:calc(var(--trail-gap) / -2 - .5px);
-  bottom:5px;
-  height:28px;
-  background:var(--road-edge);
-  mask-image:var(--road-edge-mask);
-  mask-repeat:no-repeat;
-  mask-size:100% 100%;
-  mask-mode:alpha;
-  pointer-events:none;
-}
-.desktop-nav .trail-road::before,
-.desktop-nav .trail-road::after {
+.desktop-nav a:after {
   content:"";
   position:absolute;
-  inset:0;
-  mask-repeat:no-repeat;
-  mask-size:100% 100%;
-  mask-mode:alpha;
-}
-.desktop-nav .trail-road::before {
-  background:var(--road-fill);
-  mask-image:var(--road-fill-mask);
-}
-.desktop-nav .trail-road::after {
-  background:var(--road-marking);
-  mask-image:var(--road-marking-mask);
-}
-.desktop-nav a:first-child .trail-road { inset-inline-start:50%; }
-.desktop-nav a:last-child .trail-road { inset-inline-end:50%; }
-.desktop-nav a::after {
-  content:"";
-  position:absolute;
-  bottom:calc(33px - var(--waypoint-y));
+  bottom:0;
   left:50%;
-  width:11px;
-  height:11px;
-  border:2px solid var(--map-ahead-edge);
+  width:6px;
+  height:6px;
   border-radius:50%;
-  background:var(--nav-canvas);
-  transform:translate(-50%,50%);
-  transition:transform .2s, background-color .2s, border-color .2s;
-  pointer-events:none;
+  background:var(--cyan);
+  opacity:0;
+  transform:translate(-50%,4px);
+  transition:opacity .25s,transform .25s
 }
-.desktop-nav a:has(~ a:is([aria-current="location"],[data-route-stop="passed"])) {
-  --road-edge:var(--map-travelled-edge);
-  --road-fill:var(--map-travelled-fill);
-  --road-marking:var(--map-travelled-marking);
-}
-.desktop-nav a:has(~ a:is([aria-current="location"],[data-route-stop="passed"]))::after,
-.desktop-nav a[data-route-stop="passed"]::after {
-  background:var(--map-travelled-fill);
-  border-color:var(--map-travelled-edge);
-}
-.desktop-nav a:is([aria-current="location"],[data-route-stop="passed"]) {
-  --road-edge:linear-gradient(90deg,var(--map-travelled-edge) 50%,var(--map-ahead-edge) 50%);
-  --road-fill:linear-gradient(90deg,var(--map-travelled-fill) 50%,var(--map-ahead-fill) 50%);
-  --road-marking:linear-gradient(90deg,var(--map-travelled-marking) 50%,var(--map-ahead-marking) 50%);
-}
-.desktop-nav a:first-child[aria-current="location"] {
-  --road-edge:var(--map-ahead-edge);
-  --road-fill:var(--map-ahead-fill);
-  --road-marking:var(--map-ahead-marking);
-}
-.desktop-nav a:last-child[aria-current="location"] {
-  --road-edge:var(--map-travelled-edge);
-  --road-fill:var(--map-travelled-fill);
-  --road-marking:var(--map-travelled-marking);
-}
-.desktop-nav a[aria-current="location"]::after {
-  background:var(--map-location);
-  border-color:var(--nav-on-accent);
-  outline:2px solid var(--map-location-ink);
-  outline-offset:1px;
-  transform:translate(-50%,50%) scale(1.25);
-}
-.desktop-nav a:not([aria-current]):is(:hover,:focus-visible)::after {
-  border-color:var(--map-location-ink);
-  transform:translate(-50%,50%) scale(1.15);
+.desktop-nav a.active:after {
+  opacity:1;
+  transform:translate(-50%,0);
+  box-shadow:0 0 8px var(--glow-accent)
 }
 .header-cta {
   display:flex;
@@ -324,35 +191,26 @@ button {
   font-weight:600;
   white-space:nowrap;
   padding:11px 16px;
-  border:1px solid var(--nav-accent);
-  border-radius:9px;
-  background:var(--nav-accent);
-  color:var(--nav-on-accent)
+  border:1px solid var(--border-control);
+  border-radius:6px;
+  background:linear-gradient(120deg,var(--ambient-faint),transparent)
 }
 .header-cta:hover,.header-cta:focus-visible {
-  border-color:var(--nav-accent-ink);
-  background:var(--nav-accent-ink)
+  border-color:var(--cyan);
+  background:var(--surface-hover)
 }
 .header-cta svg {
-  color:currentColor
+  color:var(--cyan)
 }
 .menu-toggle {
   display:none;
   width:44px;
   height:44px;
-  border:1px solid var(--nav-control);
-  border-radius:9px;
-  background:var(--nav-canvas);
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:transparent;
   position:relative;
-  color:var(--nav-accent-ink)
-}
-.menu-toggle:hover,.menu-toggle:focus-visible {
-  background:var(--nav-tint);
-  border-color:var(--nav-accent);
-}
-.site-header :focus-visible,.mobile-menu :focus-visible {
-  outline-color:var(--nav-accent);
-  outline-offset:3px;
+  color:var(--foreground)
 }
 .menu-toggle span {
   position:absolute;
@@ -375,16 +233,15 @@ button {
 .hero {
   position:relative;
   isolation:isolate;
-  display:grid;
-  grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
-  column-gap:4%;
-  align-items:center;
+  --portrait-top:172px;
+  --portrait-width:min(58%, 760px);
+  min-height:max(870px, calc(var(--portrait-top) + min(58vw, 760px) + 198px));
   max-width:1680px;
   margin:auto;
   padding:198px 7% 122px;
   overflow:hidden;
   perspective:1000px;
-  background:var(--background)
+  background:radial-gradient(ellipse at 78% 46%,var(--ambient-hero),transparent 60%)
 }
 .hero-index {
   position:absolute;
@@ -396,7 +253,7 @@ button {
 }
 .hero-content {
   position:relative;
-  grid-area:1 / 1;
+  width:55%;
   z-index:2
 }
 .hero-content>.eyebrow {
@@ -406,7 +263,7 @@ button {
   margin:0 0 30px
 }
 .name {
-  font-size:min(7.35vw,122px);
+  font-size:clamp(64px,7.7vw,118px);
   font-weight:550;
   letter-spacing:-.065em;
   line-height:.95;
@@ -517,7 +374,7 @@ button {
   box-shadow:0 0 28px var(--glow-soft)
 }
 .button-secondary {
-  border:1px solid var(--border-control);
+  border:1px solid var(--border);
   background:var(--surface-soft)
 }
 .button-secondary:hover {
@@ -541,7 +398,7 @@ button {
   margin-top:26px
 }
 .linkedin:hover {
-  color:var(--foreground-accent)
+  color:var(--cyan)
 }
 .linkedin-mark {
   font-weight:600;
@@ -593,9 +450,10 @@ button {
   color:var(--text-support)
 }
 .hologram-container {
-  position:relative;
-  grid-area:1 / 2;
-  min-width:0;
+  position:absolute;
+  width:var(--portrait-width);
+  right:-1%;
+  top:var(--portrait-top);
   z-index:0;
   transform-style:preserve-3d;
   transition:filter .6s
@@ -782,7 +640,7 @@ footer p {
 }
 .footer-brand {
   font-size:18px;
-  color:var(--foreground-accent);
+  color:var(--cyan);
   font-weight:500
 }
 .footer-brand span {
@@ -792,20 +650,20 @@ footer p {
   margin-left:10px
 }
 .mobile-menu {
-  background:var(--nav-canvas);
-  color:var(--nav-ink);
-  border:1px solid var(--nav-rule);
+  background:var(--surface-dialog);
+  color:var(--foreground);
+  border:1px solid var(--line);
   padding:30px;
   width:calc(100% - 24px);
   max-width:600px;
   max-height:calc(100dvh - 24px);
-  border-radius:16px;
+  border-radius:12px;
   margin:auto;
-  box-shadow:0 18px 80px var(--shadow-dialog)
+  box-shadow:0 0 100px var(--shadow-dialog)
 }
 .mobile-menu::backdrop {
   background:var(--surface-overlay);
-  backdrop-filter:blur(6px)
+  backdrop-filter:blur(12px)
 }
 .mobile-top {
   display:flex;
@@ -815,47 +673,19 @@ footer p {
 }
 .mobile-top .eyebrow {
   font-size:8px;
-  letter-spacing:1px;
-  color:var(--nav-accent-ink)
+  letter-spacing:1px
 }
 .mobile-menu nav {
-  position:relative;
   display:flex;
   flex-direction:column;
   margin-bottom:30px
 }
-/* Each compact-menu waypoint gets its own road segment for consistent progress. */
-.mobile-menu nav a::after {
-  content:"";
-  position:absolute;
-  inset-block:0 -1px;
-  left:3px;
-  width:6px;
-  background:linear-gradient(90deg,var(--map-ahead-edge) 1px,var(--map-ahead-fill) 1px 5px,var(--map-ahead-edge) 5px);
-  pointer-events:none;
-}
-.mobile-menu nav a:first-child::after { top:50%; }
-.mobile-menu nav a:last-child::after { bottom:50%; }
-.mobile-menu nav a:has(~ a[aria-current])::after {
-  background:linear-gradient(90deg,var(--map-travelled-edge) 1px,var(--map-travelled-fill) 1px 5px,var(--map-travelled-edge) 5px);
-}
-.mobile-menu nav a[aria-current]::after {
-  background:linear-gradient(90deg,var(--map-travelled-edge) 1px,var(--map-travelled-fill) 1px 5px,var(--map-travelled-edge) 5px) top / 100% 50% no-repeat,
-    linear-gradient(90deg,var(--map-ahead-edge) 1px,var(--map-ahead-fill) 1px 5px,var(--map-ahead-edge) 5px) bottom / 100% 50% no-repeat;
-}
-.mobile-menu nav a:first-child[aria-current]::after {
-  background:linear-gradient(90deg,var(--map-ahead-edge) 1px,var(--map-ahead-fill) 1px 5px,var(--map-ahead-edge) 5px);
-}
-.mobile-menu nav a:last-child[aria-current]::after {
-  background:linear-gradient(90deg,var(--map-travelled-edge) 1px,var(--map-travelled-fill) 1px 5px,var(--map-travelled-edge) 5px);
-}
 .mobile-menu nav a {
-  position:relative;
   display:flex;
   align-items:center;
   gap:16px;
-  padding:20px 0 20px 22px;
-  border-bottom:1px solid var(--nav-rule);
+  padding:20px 0;
+  border-bottom:1px solid var(--line);
   font-size:25px;
   letter-spacing:-1px;
   animation:reveal .4s both
@@ -866,81 +696,10 @@ footer p {
 }
 .mobile-menu nav a>svg {
   margin-left:auto;
-  color:var(--nav-accent)
-}
-.mobile-menu nav a:is(:hover,:focus-visible,[aria-current]) {
-  color:var(--map-location-ink);
-}
-.mobile-menu nav a::before {
-  content:"";
-  position:absolute;
-  z-index:1;
-  top:50%;
-  left:1px;
-  width:10px;
-  height:10px;
-  border:2px solid var(--map-ahead-edge);
-  border-radius:50%;
-  background:var(--nav-canvas);
-  transform:translateY(-50%);
-  pointer-events:none;
-}
-.mobile-menu nav a:has(~ a[aria-current])::before {
-  background:var(--map-travelled-fill);
-  border-color:var(--map-travelled-edge);
+  color:var(--foreground-subtle)
 }
 .mobile-menu nav a[aria-current] {
-  border-bottom-color:var(--map-location-ink);
-  text-decoration:underline;
-  text-underline-offset:.24em;
-}
-.mobile-menu nav a[aria-current]::before {
-  background:var(--map-location);
-  border-color:var(--nav-on-accent);
-  outline:2px solid var(--map-location-ink);
-  outline-offset:2px;
-}
-.mobile-menu .mobile-menu-caption {
-  color:var(--nav-accent-ink);
-}
-.no-script-nav a:hover,.no-script-nav a:focus-visible {
-  color:var(--nav-accent-ink);
-  text-decoration:underline;
-  text-underline-offset:.2em;
-}
-@media (forced-colors: active) {
-  .site-header::before { background:Canvas; mask:none; forced-color-adjust:none; }
-  .site-header::after { background:CanvasText!important; forced-color-adjust:none; }
-  .desktop-nav .trail-road,.mobile-menu nav a::after { background:CanvasText!important; forced-color-adjust:none; }
-  .desktop-nav .trail-road::before { background:Canvas; forced-color-adjust:none; }
-  .desktop-nav .trail-road::after { background:CanvasText; forced-color-adjust:none; }
-  .desktop-nav a::after,.mobile-menu nav a::before {
-    background:Canvas;
-    border-color:CanvasText;
-    forced-color-adjust:none;
-  }
-  .desktop-nav a:has(~ a:is([aria-current="location"],[data-route-stop="passed"]))::after,
-  .desktop-nav a[data-route-stop="passed"]::after,
-  .mobile-menu nav a:has(~ a[aria-current])::before {
-    background:CanvasText;
-    border-color:CanvasText;
-  }
-  .desktop-nav a[aria-current]::after,.mobile-menu nav a[aria-current]::before {
-    background:Highlight;
-    border-color:Canvas;
-    outline-color:Highlight;
-    forced-color-adjust:none;
-  }
-  .brand-signature { mix-blend-mode:normal; }
-  .desktop-nav a.active,.mobile-menu nav a[aria-current] {
-    text-decoration:underline;
-    text-underline-offset:.24em;
-  }
-  .site-header .desktop-nav a.active::after { background:Highlight; }
-  .header-cta { border-color:ButtonText; }
-}
-@supports not (mask-image: linear-gradient(black,black)) {
-  .desktop-nav .trail-road,.site-header::after { display:none; }
+  color:var(--cyan)
 }
 
 
@@ -975,6 +734,15 @@ footer p {
   .hero {
     padding-inline:118px
   }
+  .hero-content {
+    width:58%
+  }
+  .name {
+    font-size:125px
+  }
+  .hero {
+    --portrait-top:170px
+  }
   .hero-bottom {
     left:118px;
     right:118px
@@ -982,14 +750,21 @@ footer p {
 }
 @media(max-width:1200px) {
   .desktop-nav {
-    --trail-gap:17px;
+    gap:17px
   }
   .site-header {
     width:calc(100% - 64px);
     padding-inline:17px
   }
   .hero {
-    padding-inline:6%
+    padding-inline:6%;
+    --portrait-top:205px
+  }
+  .hero-content {
+    width:57%
+  }
+  .hologram-container {
+    right:-5%
   }
   .hero-bottom {
     left:6%;
@@ -1003,21 +778,6 @@ footer p {
 @media(width < 1280px) {
   .desktop-nav {
     display:none
-  }
-  /* The compact header retains an unobtrusive horizontal trail accent;
-     navigation items stay accessible in the existing modal menu. */
-  .site-header::after {
-    content:"";
-    position:absolute;
-    inset-inline:14px;
-    bottom:-3px;
-    height:12px;
-    background:var(--map-ahead-edge);
-    mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206%20C8%206%2010%202.5%2018%202.5%20S28%209.5%2036%209.5%20S46%202.5%2054%202.5%20S64%209.5%2072%209.5%20S82%202.5%2090%202.5%20Q96%202.5%20100%206%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%206%20C8%206%2010%202.5%2018%202.5%20S28%209.5%2036%209.5%20S46%202.5%2054%202.5%20S64%209.5%2072%209.5%20S82%202.5%2090%202.5%20Q96%202.5%20100%206%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%220.6%22%20stroke-dasharray%3D%223%204%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-    mask-repeat:no-repeat;
-    mask-size:100% 100%;
-    mask-mode:luminance;
-    pointer-events:none;
   }
   .menu-toggle {
     display:block
@@ -1034,7 +794,7 @@ footer p {
     padding-top:185px
   }
   .name {
-    font-size:7.25vw
+    font-size:clamp(60px,8.5vw,94px)
   }
 
 
@@ -1053,10 +813,12 @@ footer p {
     top:14px;
     width:calc(100% - 32px);
     padding:8px 10px;
-    gap:8px;
-
+    border-radius:10px;
+    gap:8px
   }
-
+  .monogram {
+    font-size:30px
+  }
   .header-cta {
     padding:8px;
     gap:5px
@@ -1209,7 +971,7 @@ footer p {
   }
   .mobile-menu nav a {
     font-size:24px;
-    padding-block:17px
+    padding:17px 0
   }
   .mobile-menu>.eyebrow {
     font-size:8px
@@ -1221,11 +983,15 @@ footer p {
     padding-inline:8px;
     gap:6px
   }
+  .brand { gap:6px }
+  .brand-name>span { letter-spacing:.02em }
   .header-cta { padding-inline:6px }
   .header-cta svg { width:12px; height:12px }
 }
 @media(max-width:360px) {
-
+  .brand {
+    gap:9px
+  }
   .header-cta {
     display:none
   }
@@ -1327,6 +1093,12 @@ footer p {
     radial-gradient(ellipse 34% 50% at 19% 55%, var(--hologram-glow-blue), transparent),
     radial-gradient(ellipse 28% 46% at 82% 57%, var(--hologram-glow-violet), transparent);
 }
+:root[data-theme-transition] .code-environment {
+  transition: --hologram-glow 200ms ease;
+}
+:root[data-theme-transition] .code-light {
+  transition: --hologram-glow-blue 200ms ease, --hologram-glow-violet 200ms ease;
+}
 .code-field {
   position: absolute;
   inset: 8% 1% 2%;
@@ -1377,7 +1149,9 @@ footer p {
 .hologram-canvas,
 .hologram-ready .hologram-fallback { visibility: hidden; }
 .hologram-ready .hologram-canvas { visibility: visible; }
-
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hologram-art:not([data-static]) .hologram-fallback { visibility: hidden; }
+}
 .hologram-topline {
   position: absolute;
   top: 4%;
@@ -1387,7 +1161,7 @@ footer p {
   align-items: center;
   gap: 8px;
   color: var(--foreground);
-  font-size: clamp(.75rem, 1.05vw, 1.0625rem);
+  font-size: clamp(.9375rem, 1.15vw, 1.0625rem);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: .055em;
@@ -1416,6 +1190,7 @@ footer p {
 .hologram-reticle i:nth-child(3) { left: 0; bottom: 0; border-bottom-width: 1px; border-left-width: 1px; }
 .hologram-reticle i:nth-child(4) { right: 0; bottom: 0; border-bottom-width: 1px; border-right-width: 1px; }
 @media (max-width: 700px) {
+  .hologram-visual { width: 112%; margin-left: -6%; }
   .hologram-topline { top: 4%; left: 12%; right: 10%; }
   .hologram-reticle { inset: 12% 21% 14%; }
 }
@@ -1442,7 +1217,6 @@ footer p {
 .hologram-art:has(.portrait-hold:focus-visible) .hologram-reticle i { border-color: var(--border-accent); }
 .hologram-reticle i { transition: border-color .25s; }
 .portrait-instructions {
-  margin-top: 18px;
   position: relative;
   z-index: 5;
   display: flex;
@@ -1492,11 +1266,11 @@ footer p {
 }
 @media (max-width: 740px) {
   .portrait-instructions { padding-inline: 3%; }
-  .hologram-topline { font-size: clamp(.6875rem, 2.7vw, .875rem); }
+  .hologram-topline { font-size: var(--type-label); }
   .portrait-instruction-copy { min-height: 2.7em; }
 }
 @media (max-width: 420px) {
-  .hologram-topline { font-size: .6875rem; letter-spacing: .025em; right: 4%; left: 6%; }
+  .hologram-topline { font-size: .8125rem; letter-spacing: .04em; right: 4%; }
 }
 
 [data-constellation] {
@@ -1556,52 +1330,6 @@ footer p {
   .constellation-surface { display: none; }
 }
 
-@media (max-width: 740px) {
-  .brand-signature { width: 158px; height: 32px; }
-  .brand-role { font-size: .625rem; letter-spacing: .035em; }
-  .brand { gap: 3px; }
-}
-@media (361px <= width <= 460px) {
-  .site-header .header-cta { width: 44px; justify-content: center; }
-  .site-header .header-cta span { display: none; }
-  .site-header .header-cta svg { width: 17px; height: 17px; }
-}
+/* Keep the longer professional brand readable without crowding navigation. */
+.brand-name>span { white-space:normal; max-width: 17ch; }
 .role { overflow-wrap: anywhere; }
-
-
-.journey { overflow: clip; }
-.edge-anchor {
-  position: sticky;
-  top: 0;
-  height: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-.opening-pose {
-  position: absolute;
-  top: 87.5svh;
-  left: 0;
-  width: min(24vw, 40svh, 410px);
-  height: auto;
-  translate: -11.4% -99.3%;
-  user-select: none;
-}
-.journey:has(.twin-chapter[data-walking]) .edge-anchor { visibility: hidden; }
-.edge-anchor + .hero {
-  max-width: none;
-  padding-left: max(17vw, calc(50% - 620px));
-  padding-right: max(5%, calc(50% - 750px));
-}
-.edge-anchor + .hero .name { font-size: min(6.45vw, 110px); }
-.edge-anchor + .hero .hero-bottom { left: 17%; }
-@media (max-width:740px) {
-  .edge-anchor + .hero { padding-inline: 18% 5%; }
-  .edge-anchor + .hero .name { font-size: 11.5vw; }
-  .edge-anchor + .hero .hero-bottom { left: 18%; }
-  .edge-anchor + .hero .bottom-note { display:none; }
-}
-.journey:has(.twin-chapter[hidden]) .edge-anchor { position: relative; }
-@media (prefers-reduced-motion:reduce), (forced-colors:active), (max-height:410px), print {
-  .edge-anchor { position: relative; }
-  .opening-pose { top: 145px; translate: -11.4% 0; }
-}

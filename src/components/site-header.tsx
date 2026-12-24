@@ -1,10 +1,10 @@
 "use client";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUpRight } from "lucide-react";
+import { ThemeSwitcher } from "./theme-switcher";
 import { MagneticLink } from "./magnetic-link";
-import { navigation } from "@/lib/portfolio";
+import { navigation, professionalTitle } from "@/lib/portfolio";
 
 export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
   const [active, setActive] = useState<string>(page);
@@ -56,13 +56,11 @@ export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
   }, [open]);
   return <>
     <header className="site-header">
-      <a className="brand" href={href("home")} aria-label="Dilshan Beligala home">
-        <Image className="brand-signature" src="/dilshan-signature.webp" width={868} height={289} alt="Dilshan Beligala" unoptimized loading="eager" />
-        <span className="brand-role">AI-Assisted Full-Stack Engineer</span>
-      </a>
-      <nav className="desktop-nav" aria-label="Main navigation">{navigation.filter(item => item.id !== "resume").map(item=><a key={item.id} href={href(item.id)} aria-current={ariaCurrent(item.id)} data-route-stop={current === "resume" && item.id === "blogs" ? "passed" : undefined} className={current === item.id ? "active" : undefined}>{item.label}<span className="trail-road" aria-hidden="true" /></a>)}</nav>
+      <a className="brand" href={href("home")} aria-label="Dilshan Beligala home"><span className="monogram">d<span>b</span><i /></span><span className="brand-name">Dilshan Beligala<span>{professionalTitle.toUpperCase()}</span></span></a>
+      <nav className="desktop-nav" aria-label="Main navigation">{navigation.filter(item => item.id !== "resume").map(item=><a key={item.id} href={href(item.id)} aria-current={ariaCurrent(item.id)} className={current === item.id ? "active" : undefined}>{item.label}</a>)}</nav>
       <div className="header-actions">
-        <MagneticLink className="header-cta magnetic" aria-label="Let’s Connect" href={href("contact")}><span>Let’s Connect</span> <ArrowUpRight size={15} /></MagneticLink>
+        <ThemeSwitcher placement="desktop" />
+        <MagneticLink className="header-cta magnetic" href={href("contact")}>Let’s Connect <ArrowUpRight size={15} /></MagneticLink>
       </div>
       <button ref={toggle} className="menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-navigation" onClick={()=>setOpen(true)}><span /><span /></button>
       <noscript><nav className="no-script-nav" aria-label="Navigation without JavaScript">{navigation.map(item=><a key={item.id} href={href(item.id)}>{item.label}</a>)}</nav></noscript>
@@ -73,6 +71,7 @@ export function SiteHeader({ page = "home" }: { page?: "home" | "about" }) {
         // Restore page scrolling before the browser follows the fragment.
         flushSync(() => setOpen(false));
       }}><span>{String(index + 1).padStart(2, "0")}</span>{item.label}<ArrowUpRight size={21} /></a>)}</nav>
+      <ThemeSwitcher placement="mobile" />
       <p className="eyebrow mobile-menu-caption">ENGINEERING × IMAGINATION</p>
     </dialog>
   </>;

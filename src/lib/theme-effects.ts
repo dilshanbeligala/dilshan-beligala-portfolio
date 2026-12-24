@@ -14,12 +14,12 @@ export const effectPalettes = {
   },
   light: {
     field: {
-      cyan: "#197992", violet: "#41634F", mixed: "#64716F", signal: "#146177",
-      idle: ["#A9B6A0", "#64716F", "#D9D2C5"],
+      cyan: "#086a86", violet: "#6543ac", mixed: "#47619c", signal: "#13558c",
+      idle: ["#7d6b9d", "#557a92", "#6b849b"],
     },
     code: {
-      keyword: "#41634F", function: "#146177", type: "#162632",
-      string: "#304D3C", symbol: "#596860", variable: "#146177",
+      keyword: "#584093", function: "#08657d", type: "#16456a",
+      string: "#4e4c8b", symbol: "#526c88", variable: "#275c81",
     },
     codeOpacity: .81,
   },
