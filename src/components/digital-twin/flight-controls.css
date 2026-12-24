@@ -1,0 +1,32 @@
+.fly-start,.flight-dock {
+  position:fixed; z-index:24; bottom:calc(18px + env(safe-area-inset-bottom));
+  display:flex; align-items:center; background:#102937; color:#fff;
+  border:1px solid #ffffff32; border-radius:30px;
+  box-shadow:0 6px 24px #09243730; font-size:14px; font-weight:600;
+}
+.fly-start {right:18px; gap:9px; padding:12px 19px}
+.fly-start svg {color:#8fe5ee}
+.fly-start:hover {background:#075e73}
+.flight-pilot {
+  position:fixed; left:0; top:0; width:min(27vw,36vh,320px); height:auto; aspect-ratio:1;
+  z-index:22; cursor:grab; touch-action:none; outline:none; filter:drop-shadow(0 7px 7px #001f3926);
+}
+.flight-pilot:active {cursor:grabbing}
+.flight-dock {left:50%; translate:-50% 0; padding:5px; white-space:nowrap}
+.flight-dock button {display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; height:44px; padding:0 11px; border-radius:24px}
+.flight-dock button:hover {background:#284655}
+.flight-dock button[aria-pressed=true] {background:#a6e9f1; color:#102937}
+.flight-dock span {min-width:116px; text-align:center}
+.flight-guide {position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% + 6px); background:#fff; color:#102937; padding:5px 12px; border-radius:20px; font-size:12px; box-shadow:0 2px 14px #09243724}
+body[data-flight] :is(.edge-anchor,.twin-panel canvas) {visibility:hidden}
+@media(max-width:650px) {
+  .flight-pilot {width:min(29vw,32vh)}
+  .flight-dock b {display:none}
+  .flight-dock span {min-width:clamp(70px,26vw,110px); font-size:12px; white-space:normal}
+  .flight-guide {font-size:11px; max-width:96vw; white-space:normal; width:max-content}
+  .fly-start {right:12px; padding:10px 15px}
+}
+@media print { .fly-start,.flight-pilot,.flight-dock {display:none} }
+.flight-guide {pointer-events:none; animation:flight-help 6s forwards}
+@keyframes flight-help {0%,85% {opacity:1} 100% {opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce) {.flight-guide {animation:none}}

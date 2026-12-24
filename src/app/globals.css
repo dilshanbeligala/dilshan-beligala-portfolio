@@ -1502,13 +1502,13 @@ footer p {
    the palm attached to the cuff as it pivots. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @supports (clip-path: polygon(0 0, 100% 0, 0 100%)) {
-    body:not(:has(.db-loader)) .opening-pose {
+    body:not(:has(.db-loader)) .edge-anchor:not([data-diving]) .opening-pose {
       --greeting-time: 1.65s;
     }
-    body:not(:has(.db-loader)) .opening-portrait {
+    body:not(:has(.db-loader)) .edge-anchor:not([data-diving]) .opening-portrait {
       animation: hold-cuff var(--greeting-time) linear;
     }
-    body:not(:has(.db-loader)) .opening-pose::after {
+    body:not(:has(.db-loader)) .edge-anchor:not([data-diving]) .opening-pose::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -1549,3 +1549,14 @@ footer p {
 @media (prefers-reduced-motion:reduce), (forced-colors:active), (max-height:410px), print {
   .edge-anchor { position: relative; }
 }
+
+.sky-dive {
+  position: absolute;
+  width: min(16vw, 30svh, 300px);
+  height: auto;
+  aspect-ratio: 1;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.edge-anchor[data-diving] .opening-pose { opacity: 0; }

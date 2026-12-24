@@ -1,3 +1,5 @@
+import { FlightControls } from "@/components/digital-twin/flight-controls";
+import { SkyDive } from "@/components/digital-twin/sky-dive";
 import Image from "next/image";
 import { ResumeSection } from "@/components/resume/resume-section";
 import { BlogsSection } from "@/components/blogs/blogs-section";
@@ -28,6 +30,7 @@ export default function Home() {
       <div className="journey">
         {process.env.DIGITAL_TWIN_ENABLED !== "false" && (
           <div className="edge-anchor" aria-hidden="true">
+            <SkyDive />
             <span className="opening-pose">
               <Image className="opening-portrait" src="/character/explorer-greeting.webp" alt=""
                 width={768} height={1152} unoptimized loading="eager" draggable={false} />
@@ -62,5 +65,6 @@ export default function Home() {
       <section id="contact" className="contact-section" data-constellation="contact"><p className="eyebrow"><span className="status-dot" /> START A CONVERSATION</p><h2>Let’s build<br />what’s <span>next.</span></h2><MagneticLink className="button button-primary magnetic" href={portfolio.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <ArrowUpRight size={19} /><span className="sr-only"> (opens in a new tab)</span></MagneticLink><ContactLinks /></section>
     </main>
     <FuturisticFooter />
+    {process.env.DIGITAL_TWIN_ENABLED !== "false" && <FlightControls />}
   </>;
 }
