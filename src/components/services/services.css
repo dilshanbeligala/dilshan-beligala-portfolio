@@ -77,7 +77,7 @@
 .service-arrow { justify-self: end; color: var(--foreground-subtle); transition: color .22s, transform .32s cubic-bezier(.2,.7,.3,1); }
 .service-row:is([open], :focus-within) { background: var(--surface-soft); }
 .service-row:is([open], :focus-within)::after { transform: scaleX(1); }
-.service-row:is([open], :focus-within) :is(.service-arrow, .service-number) { color: var(--foreground-accent); }
+.service-row:is([open], :focus-within) :is(.service-arrow, .service-number) { color: var(--accent); }
 .service-row[open] .service-arrow { transform: rotate(90deg); }
 .service-details { padding: 0 clamp(24px, 6vw, 80px) clamp(20px, 3vw, 34px) calc(var(--service-gutter) + 20px); }
 .service-details > p { max-width: 62ch; }
