@@ -76,6 +76,7 @@ export function HomeProjectArchive() {
             <h4>{project.name}</h4>
             {project.contribution && <p className="home-project-role">{project.contribution}</p>}
             <p>{project.description}</p>
+            {project.url && <a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">Visit live website <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span></a>}
           </article>)}
         </div>
       </section>)}
