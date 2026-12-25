@@ -21,6 +21,7 @@ type Project = {
   description: string;
   contribution?: string;
   category?: string;
+  url?: string;
 };
 
 export const leadershipRole = "Mobile Team Lead";
@@ -44,6 +45,12 @@ export const applications: Readonly<Record<string, Project>> = {
   dlb: { group: "epic", name: "Development Lotteries Board (DLB) App", description: "Lottery purchasing and results functionality." },
   "union-bank": { group: "epic", name: "Union Bank Mobile Banking App", description: "Transfers, recurring payments, transaction history, and branch and ATM discovery." },
   "boc-smart-pay": { group: "epic", name: "BOC Smart Pay Mobile Banking App", description: "School payments and biller management." },
+  "everyday-finds-lk": {
+    group: "independent", name: "Everyday Finds LK",
+    description: "A publicly hosted pre-launch e-commerce storefront for Sri Lanka, with a responsive product catalogue, search and category filters, browser-local saved items, social sharing and SEO metadata. Supplier validation is ongoing; ordering and payments are intentionally disabled.",
+    contribution: "Independent project / AI-assisted web engineering", category: "E-commerce / HTML, CSS, JavaScript",
+    url: "https://everyday-finds-lk.dilshan-beli-9611.chatgpt.site",
+  },
   ticketsog: { group: "independent", name: "TicketsOG QR Scan Application", description: "Mobile ticket scanning and management, with QR scanning, scan summaries, tracking, and scan history." },
   dating: { group: "independent", name: "Dating Application", description: "A mobile project with location-based discovery, matching, and real-time chat." },
 };
