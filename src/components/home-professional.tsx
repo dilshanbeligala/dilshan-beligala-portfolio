@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import { portfolio } from "@/lib/portfolio";
 import { currentEmployer, leadershipRole, professionalHistory, projectGroups, tonerConnect, zulu } from "@/lib/professional-history";
 import { EngineeringStatsSection } from "./engineering-stats-section";
@@ -72,6 +73,7 @@ export function HomeProjectArchive() {
         <h3 id={`archive-label-${group.id}`}>{group.name}</h3>
         <div className="home-project-grid">
           {group.projects.map(([id, project]) => <article className="home-project-card" key={id} data-project={id}>
+            {group.id === "independent" && project.image && <Image className="home-project-image" src={project.image.src} alt={project.image.alt} width={project.image.width} height={project.image.height} unoptimized />}
             <p className="home-project-company">{group.id === "independent" ? "Independent project" : group.label}</p>
             <h4>{project.name}</h4>
             {project.contribution && <p className="home-project-role">{project.contribution}</p>}

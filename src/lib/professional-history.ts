@@ -23,6 +23,7 @@ type Project = {
   category?: string;
   url?: string;
   sourceUrl?: string;
+  image?: { src: string; alt: string; width: number; height: number };
 };
 
 export const leadershipRole = "Mobile Team Lead";
@@ -53,6 +54,7 @@ export const applications: Readonly<Record<string, Project>> = {
     category: "FinTech / Web application",
     url: "https://lankaloan.vercel.app",
     sourceUrl: "https://github.com/dilshanbeligala/fintech-loan-calculator-csharp",
+    image: { src: "/projects/lankaloan-dashboard.jpg", alt: "LankaLoan web application showing its loan calculator, estimated repayment and cost breakdown with illustrative values.", width: 1348, height: 926 },
   },
   ticketsog: { group: "independent", name: "TicketsOG QR Scan Application", description: "Mobile ticket scanning and management, with QR scanning, scan summaries, tracking, and scan history." },
   dating: { group: "independent", name: "Dating Application", description: "A mobile project with location-based discovery, matching, and real-time chat." },
