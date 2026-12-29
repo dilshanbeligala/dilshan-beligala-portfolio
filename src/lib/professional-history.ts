@@ -59,11 +59,11 @@ export const applications: Readonly<Record<string, Project>> = {
   scamguard: {
     group: "independent", name: "ScamGuard",
     description: "A bilingual, privacy-first scam awareness web app for suspicious messages, links, QR codes and screenshots, with explainable warning indicators, local scan history and an optional browser extension.",
-    contribution: "Full-stack product engineering with React, Vite, browser-side OCR, QR decoding and rule-based risk analysis",
+    contribution: "Web application engineering with React, Vite, browser-side OCR, QR decoding and rule-based risk analysis",
     category: "Cybersecurity / Web application",
     url: "https://scamguard-dilshan.vercel.app",
     sourceUrl: "https://github.com/dilshanbeligala/scamguard",
-    image: { src: "/projects/scamguard-dashboard.jpg", alt: "ScamGuard showing an illustrative suspicious-message scan and its explainable warning signs.", width: 1348, height: 926 },
+    image: { src: "/projects/scamguard-security-scanner.jpg", alt: "ScamGuard’s redesigned blue security interface with message, URL, QR and screenshot scanning options.", width: 1348, height: 926 },
   },
   ticketsog: { group: "independent", name: "TicketsOG QR Scan Application", description: "Mobile ticket scanning and management, with QR scanning, scan summaries, tracking, and scan history." },
   dating: { group: "independent", name: "Dating Application", description: "A mobile project with location-based discovery, matching, and real-time chat." },
