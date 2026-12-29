@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
+import { ProjectImagePreview } from "./project-image-preview";
 import { portfolio } from "@/lib/portfolio";
 import { currentEmployer, leadershipRole, professionalHistory, projectGroups, tonerConnect, zulu } from "@/lib/professional-history";
 import { EngineeringStatsSection } from "./engineering-stats-section";
@@ -71,17 +71,30 @@ export function HomeProjectArchive() {
     <div className="home-archive">
       {projectGroups.map(group => <section className="home-archive-group" id={`archive-${group.id}`} key={group.id} aria-labelledby={`archive-label-${group.id}`}>
         <h3 id={`archive-label-${group.id}`}>{group.name}</h3>
-        <div className="home-project-grid">
+        {group.id === "independent" ? <div className="home-independent-grid">
+          {group.projects.map(([id, project]) => <article className={`home-project-card independent-project-card${project.image ? " independent-project-featured" : ""}`} key={id} data-project={id}>
+            {project.image && <ProjectImagePreview name={project.name} image={project.image} />}
+            <div className="independent-project-copy">
+              {project.category && <p className="home-project-company">{project.category}</p>}
+              <h4>{project.name}</h4>
+              {project.contribution && <p className="home-project-role">{project.contribution}</p>}
+              <p className="independent-project-description">{project.description}</p>
+              {(project.url || project.sourceUrl) && <div className="independent-project-actions">
+                {project.url && <a className="independent-project-link independent-project-primary" href={project.url} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>}
+                {project.sourceUrl && <a className="independent-project-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source code <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>}
+              </div>}
+            </div>
+          </article>)}
+        </div> : <div className="home-project-grid">
           {group.projects.map(([id, project]) => <article className="home-project-card" key={id} data-project={id}>
-            {group.id === "independent" && project.image && <Image className="home-project-image" src={project.image.src} alt={project.image.alt} width={project.image.width} height={project.image.height} unoptimized />}
-            <p className="home-project-company">{group.id === "independent" ? "Independent project" : group.label}</p>
+            <p className="home-project-company">{group.label}</p>
             <h4>{project.name}</h4>
             {project.contribution && <p className="home-project-role">{project.contribution}</p>}
             <p>{project.description}</p>
             {project.url && <a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span></a>}
             {project.sourceUrl && <a className="text-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source code <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span></a>}
           </article>)}
-        </div>
+        </div>}
       </section>)}
       <a className="text-link" href={portfolio.linkedin} target="_blank" rel="noopener noreferrer">Discuss my work on LinkedIn <ArrowUpRight size={17} /><span className="sr-only"> (opens in a new tab)</span></a>
     </div>

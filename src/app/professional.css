@@ -225,13 +225,187 @@
   background: linear-gradient(136deg, var(--surface-panel), var(--surface-panel-end) 78%);
   transition: border-color .22s, translate .22s;
 }
+/* Independent projects: image-led features and compact text-only cards. */
+.home-independent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 18px);
+}
+.independent-project-card {
+  border-radius: 10px;
+  padding: clamp(20px, 2.8vw, 32px);
+}
+.independent-project-featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 52px);
+}
+.independent-project-media,
+.independent-project-copy {
+  min-width: 0;
+}
+.project-image-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  overflow: hidden;
+  text-align: left;
+  cursor: zoom-in;
+}
+.project-image-trigger:hover,
+.project-image-trigger:focus-visible {
+  border-color: var(--border-accent);
+}
 .home-project-image {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: 16px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+}
+.project-image-action {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  color: var(--foreground-accent);
+  background: var(--surface-panel);
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  font-weight: 550;
+}
+.independent-project-copy h4 {
+  margin: 0 0 8px;
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  letter-spacing: -.025em;
+}
+.independent-project-featured .independent-project-copy h4 {
+  font-size: clamp(1.8rem, 3.3vw, 2.75rem);
+  margin-block: 9px 15px;
+}
+.home-professional .independent-project-copy .independent-project-description {
+  color: var(--text-support);
+  font-size: .96rem;
+  line-height: 1.7;
+}
+.independent-project-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 23px;
+}
+.independent-project-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 15px;
+  border-radius: 5px;
+  border: 1px solid var(--border-control);
+  color: var(--foreground);
+  font-size: .85rem;
+  font-weight: 550;
+}
+.independent-project-link:hover,
+.independent-project-link:focus-visible {
+  background: var(--surface-hover);
+}
+.independent-project-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+.independent-project-primary:hover,
+.independent-project-primary:focus-visible {
+  background: var(--primary-hover);
+  color: var(--primary-ink);
+}
+
+/* Native modal: occupies the viewport, traps focus and supports Escape. */
+html:has(.project-image-dialog[open]) {
+  overflow: hidden;
+}
+.project-image-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface-dialog);
+  color: var(--foreground);
+  overscroll-behavior: contain;
+}
+.project-image-dialog::backdrop {
+  background: var(--surface-overlay);
+}
+.project-image-dialog-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.project-image-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(12px, 2vw, 25px) clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--line);
+}
+.project-image-dialog-header h2 {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: 550;
+}
+.project-image-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+}
+.project-image-close:hover {
+  background: var(--surface-hover);
+}
+.project-image-dialog-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(10px, 2vw, 24px);
+}
+.project-image-dialog-stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  .home-independent-grid,
+  .independent-project-featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .independent-project-featured {
+    gap: 19px;
+  }
+  .independent-project-card {
+    padding: 18px;
+  }
 }
 .home-project-card h4 {
   margin-block: 7px 9px;
