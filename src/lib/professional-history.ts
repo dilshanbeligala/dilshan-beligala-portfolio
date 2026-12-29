@@ -63,7 +63,7 @@ export const applications: Readonly<Record<string, Project>> = {
     category: "Cybersecurity / Web application",
     url: "https://scamguard-dilshan.vercel.app",
     sourceUrl: "https://github.com/dilshanbeligala/scamguard",
-    image: { src: "/projects/scamguard-security-scanner.jpg", alt: "ScamGuard’s redesigned blue security interface with message, URL, QR and screenshot scanning options.", width: 1348, height: 926 },
+    image: { src: "/projects/scamguard-cyber-intelligence.jpg", alt: "ScamGuard Cyber Intelligence dark interface with an illustrative warning-sign report and message scanner.", width: 1348, height: 926 },
   },
   ticketsog: { group: "independent", name: "TicketsOG QR Scan Application", description: "Mobile ticket scanning and management, with QR scanning, scan summaries, tracking, and scan history." },
   dating: { group: "independent", name: "Dating Application", description: "A mobile project with location-based discovery, matching, and real-time chat." },
