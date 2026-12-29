@@ -21,6 +21,8 @@ type Project = {
   description: string;
   contribution?: string;
   category?: string;
+  url?: string;
+  sourceUrl?: string;
 };
 
 export const leadershipRole = "Mobile Team Lead";
@@ -44,6 +46,14 @@ export const applications: Readonly<Record<string, Project>> = {
   dlb: { group: "epic", name: "Development Lotteries Board (DLB) App", description: "Lottery purchasing and results functionality." },
   "union-bank": { group: "epic", name: "Union Bank Mobile Banking App", description: "Transfers, recurring payments, transaction history, and branch and ATM discovery." },
   "boc-smart-pay": { group: "epic", name: "BOC Smart Pay Mobile Banking App", description: "School payments and biller management." },
+  lankaloan: {
+    group: "independent", name: "LankaLoan",
+    description: "A Sri Lankan loan planning web application with EMI and flat-rate calculations, repayment schedules, bank product comparisons, affordability estimates, and PDF/CSV exports.",
+    contribution: "Full-stack development with C#, .NET 11, Blazor, ASP.NET Core and SQLite",
+    category: "FinTech / Web application",
+    url: "https://lankaloan.vercel.app",
+    sourceUrl: "https://github.com/dilshanbeligala/fintech-loan-calculator-csharp",
+  },
   ticketsog: { group: "independent", name: "TicketsOG QR Scan Application", description: "Mobile ticket scanning and management, with QR scanning, scan summaries, tracking, and scan history." },
   dating: { group: "independent", name: "Dating Application", description: "A mobile project with location-based discovery, matching, and real-time chat." },
 };

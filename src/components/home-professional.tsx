@@ -62,7 +62,7 @@ export function HomeProjectArchive() {
       <h2>APPLICATIONS<br /><span>I’VE WORKED ON.</span></h2>
     </div>
     <div className="home-professional-copy home-archive-lead">
-      <p>Mobile applications from my work at {professionalHistory[0].shortName}, {professionalHistory[1].shortName}, and {professionalHistory[2].shortName}, alongside independent projects.</p>
+      <p>Mobile and web applications from my work at {professionalHistory[0].shortName}, {professionalHistory[1].shortName}, and {professionalHistory[2].shortName}, alongside independent projects.</p>
       <nav className="home-archive-nav" aria-label="Application groups">
         {projectGroups.map(group => <a key={group.id} href={`#archive-${group.id}`}>{group.label}</a>)}
       </nav>
@@ -76,6 +76,8 @@ export function HomeProjectArchive() {
             <h4>{project.name}</h4>
             {project.contribution && <p className="home-project-role">{project.contribution}</p>}
             <p>{project.description}</p>
+            {project.url && <a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span></a>}
+            {project.sourceUrl && <a className="text-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source code <ArrowUpRight size={14} /><span className="sr-only"> (opens in a new tab)</span></a>}
           </article>)}
         </div>
       </section>)}
