@@ -225,6 +225,14 @@
   background: linear-gradient(136deg, var(--surface-panel), var(--surface-panel-end) 78%);
   transition: border-color .22s, translate .22s;
 }
+.home-project-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
 .home-project-card h4 {
   margin-block: 7px 9px;
   font-size: 1.075rem;
