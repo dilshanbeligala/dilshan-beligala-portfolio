@@ -65,6 +65,14 @@ export const applications: Readonly<Record<string, Project>> = {
     sourceUrl: "https://github.com/dilshanbeligala/scamguard",
     image: { src: "/projects/scamguard-live-intelligence.jpg", alt: "ScamGuard live threat intelligence scan showing Cloudflare and Quad9 diagnostic domain blocks and the Phishing.Database URL match result.", width: 1348, height: 926 },
   },
+  privacyshield: {
+    group: "independent", name: "PrivacyShield",
+    description: "A local-first Chrome and Edge extension that detects and redacts sensitive text and faces in screenshots and images before sharing. Offers automatic and manual masks, before/after review, offline processing and metadata-free raster exports.",
+    contribution: "Browser extension engineering with Manifest V3, React, Vite, Tesseract.js, TensorFlow.js face detection and Canvas redaction",
+    category: "Privacy / Browser extension",
+    sourceUrl: "https://github.com/dilshanbeligala/privacyshield",
+    image: { src: "/projects/privacyshield-editor.jpg", alt: "PrivacyShield editor displaying redacted fictional account data and six detected sensitive regions.", width: 1440, height: 1080 },
+  },
   ticketsog: { group: "independent", name: "TicketsOG QR Scan Application", description: "Mobile ticket scanning and management, with QR scanning, scan summaries, tracking, and scan history." },
   dating: { group: "independent", name: "Dating Application", description: "A mobile project with location-based discovery, matching, and real-time chat." },
 };
