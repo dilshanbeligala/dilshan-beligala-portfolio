@@ -73,6 +73,13 @@ export const applications: Readonly<Record<string, Project>> = {
     sourceUrl: "https://github.com/dilshanbeligala/privacyshield",
     image: { src: "/projects/privacyshield-editor.jpg", alt: "PrivacyShield editor displaying redacted fictional account data and six detected sensitive regions.", width: 1440, height: 1080 },
   },
+  helatalk: {
+    group: "independent", name: "HelaTalk",
+    description: "A privacy-first Chrome and Edge extension for Sinhala, Singlish and English translation in WhatsApp Web. Developer preview with inline message controls, an editable reply translation preview, an offline phrasebook and optional local or consent-based online translation engines. Live WhatsApp validation is pending.",
+    contribution: "Browser extension development with Manifest V3, JavaScript, CSS, localization, Python, M2M100 integration and automated testing",
+    category: "Language technology / Browser extension · Developer preview",
+    sourceUrl: "https://github.com/dilshanbeligala/helatalk",
+  },
   ticketsog: { group: "independent", name: "TicketsOG QR Scan Application", description: "Mobile ticket scanning and management, with QR scanning, scan summaries, tracking, and scan history." },
   dating: { group: "independent", name: "Dating Application", description: "A mobile project with location-based discovery, matching, and real-time chat." },
 };
